@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>সাদ্দাম — লোকাল সাইট QA</title>
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 14px; }
+    .box { max-width: 900px; margin: 0 auto 14px; background: #1e293b; padding: 14px; border-radius: 10px; }
+    h1, h2 { color: #facc15; margin: 0 0 10px; font-size: 1.1rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    input, select, textarea { background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 8px; font-size: 0.9rem; }
+    input { flex: 1; min-width: 200px; }
+    button { background: #38bdf8; color: #0f172a; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+    button.gold { background: #facc15; }
+    iframe { width: 100%; height: 320px; background: #fff; border: 1px solid #475569; border-radius: 6px; }
+    .chk { display: block; margin: 6px 0; font-size: 0.9rem; }
+    textarea { width: 100%; min-height: 110px; margin-top: 8px; }
+    .msg { color: #4ade80; font-size: 0.85rem; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>সাদ্দাম ভাইয়ের লোকাল ওয়েবসাইট চেক</h1>
+    <div class="row">
+      <input id="urlInput" type="text" value="http://localhost:3000" placeholder="যেমন: http://localhost:3000 বা http://localhost:8080">
+      <button class="gold" id="loadBtn">লোড করুন</button>
+      <button id="tabBtn">নতুন ট্যাবে খুলুন</button>
+    </div>
+    <iframe id="siteFrame" src="about:blank"></iframe>
+    <div class="msg">ফ্রেমে না আসলে "নতুন ট্যাবে খুলুন" বাটনে চাপুন।</div>
+  </div>
+
+  <div class="box">
+    <h2>QA চেকলিস্ট ও রিপোর্ট</h2>
+    <label class="chk"><input type="checkbox" class="c"> সাইট ঠিকমতো ওপেন হচ্ছে</label>
+    <label class="chk"><input type="checkbox" class="c"> মেনু ও বাটন কাজ করছে</label>
+    <label class="chk"><input type="checkbox" class="c"> ফর্ম ও ইনপুট ঠিক আছে</label>
+    <label class="chk"><input type="checkbox" class="c"> মোবাইল ও কম্পিউটার ভিউ ঠিক আছে</label>
+
+    <div class="row" style="margin-top:10px;">
+      <select id="statusSel">
+        <option value="NOT TESTED">NOT TESTED</option>
+        <option value="PASS">PASS</option>
+        <option value="FAIL">FAIL</option>
+      </select>
+      <input id="noteInput" type="text" placeholder="কোনো সমস্যা বা নোট থাকলে লিখুন">
+      <button class="gold" id="repBtn">রিপোর্ট বানান</button>
+      <button id="copyBtn">কপি করুন</button>
+    </div>
+
+    <textarea id="repBox" readonly placeholder="রিপোর্ট এখানে আসবে..."></textarea>
+    <div class="msg" id="infoMsg"></div>
+  </div>
+
+  <script>
+    const urlInput = document.getElementById("urlInput");
+    const siteFrame = document.getElementById("siteFrame");
+    const infoMsg = document.getElementById("infoMsg");
+
+    function getUrl() {
+      let u = urlInput.value.trim();
+      if (!u) return "";
+      if (!/^https?:\/\//i.test(u)) u = "http://" + u;
+      urlInput.value = u;
+      return u;
+    }
+
+    document.getElementById("loadBtn").onclick = () => {
+      const u = getUrl();
+      if (!u) return;
+      siteFrame.src = u;
+      infoMsg.textContent = u + " লোড হচ্ছে...";
+    };
+
+    document.getElementById("tabBtn").onclick = () => {
+      const u = getUrl();
+      if (!u) return;
+      window.open(u, "_blank");
+      infoMsg.textContent = u + " নতুন ট্যাবে খোলা হয়েছে।";
+    };
+
+    document.getElementById("repBtn").onclick = () => {
+      const u = getUrl() || "নেই";
+      const items = [...document.querySelectorAll(".c")].map((el, i) =>
+        (el.checked ? "[x] " : "[ ] ") + el.parentElement.textContent.trim()
+      );
+      document.getElementById("repBox").value =
+        "ইউজার: সাদ্দাম\nলিংক: " + u +
+        "\nস্ট্যাটাস: " + document.getElementById("statusSel").value +
+        "\nনোট: " + (document.getElementById("noteInput").value.trim() || "নেই") +
+        "\n\nচেকলিস্ট:\n" + items.join("\n");
+      infoMsg.textContent = "রিপোর্ট তৈরি হয়েছে।";
+    };
+
+    document.getElementById("copyBtn").onclick = () => {
+      const box = document.getElementById("repBox");
+      box.select();
+      document.execCommand("copy");
+      infoMsg.textContent = "রিপোর্ট কপি হয়েছে।";
+    };
+  </script>
+</body>
+</html>
