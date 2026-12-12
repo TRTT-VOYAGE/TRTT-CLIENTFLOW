@@ -1,0 +1,323 @@
+<!-- =========================================================================
+     TRTT CLIENTFLOW DIAMOND EDITION — CALENDAR & TASK MANAGER MODULE
+     (Activity, Reminder & Scheduling · Local / Synced State)
+     Theme: #11152D | Gold (#FFD700) | Cyan (#38BDF8) | Pink (#F472B6)
+     ========================================================================= -->
+<style>
+  .ct-shell {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-top: 3px solid #38BDF8;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 16px;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  .ct-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2C366B;
+    margin-bottom: 14px;
+  }
+  .ct-title { color: #FFD700; font-size: 1.05rem; font-weight: 800; }
+  .ct-sub { color: #94A3B8; font-size: 0.78rem; }
+  .ct-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+  }
+  .ct-card {
+    background: #11152D;
+    border: 1px solid #2C366B;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .ct-card h4 { color: #38BDF8; font-size: 0.9rem; margin-bottom: 10px; }
+
+  .ct-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .ct-input, .ct-select {
+    background: #181E3E;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+  }
+  .ct-input { flex: 1; min-width: 150px; }
+  .ct-btn {
+    background: #FFD700;
+    color: #11152D;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ct-btn.cyan { background: #38BDF8; }
+  .ct-btn.ghost {
+    background: transparent;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+  }
+
+  .ct-filter-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .ct-tab {
+    background: #181E3E;
+    color: #94A3B8;
+    border: 1px solid #2C366B;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ct-tab.active {
+    background: rgba(255, 215, 0, 0.14);
+    color: #FFD700;
+    border-color: #FFD700;
+  }
+
+  .ct-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-left: 3px solid #38BDF8;
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+  }
+  .ct-item.rem { border-left-color: #F472B6; }
+  .ct-item.done { opacity: 0.55; }
+  .ct-time { font-size: 0.72rem; color: #FFD700; font-weight: 700; margin-top: 3px; }
+  .ct-msg { margin-top: 8px; font-size: 0.78rem; color: #34D399; min-height: 18px; }
+
+  @media (max-width: 820px) {
+    .ct-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="ct-shell" id="calendarTaskManagerModule">
+  <div class="ct-head">
+    <div>
+      <div class="ct-title">📅 CALENDAR &amp; TASK MANAGER · ACTIVITY, REMINDER &amp; SCHEDULING</div>
+      <div class="ct-sub">শিডিউল ইভেন্ট, রিমাইন্ডার এবং দৈনন্দিন টাস্ক ট্র্যাকিং (Local / Synced State)</div>
+    </div>
+    <span style="font-size:0.75rem;color:#34D399;font-weight:700;" id="ctUpcomingCount">0 scheduled</span>
+  </div>
+
+  <div class="ct-grid">
+    <!-- বাম কলাম: Schedule Activity / Reminder -->
+    <div class="ct-card">
+      <h4>১. নতুন Activity / Reminder শিডিউল করুন</h4>
+
+      <div class="ct-form-row">
+        <select id="ctType" class="ct-select">
+          <option value="Activity">Activity / Meeting</option>
+          <option value="Reminder">Reminder</option>
+          <option value="Task">Task</option>
+        </select>
+        <select id="ctClient" class="ct-select"></select>
+      </div>
+
+      <div class="ct-form-row">
+        <input id="ctDate" type="date" class="ct-input">
+        <input id="ctTime" type="time" class="ct-input" value="10:30">
+      </div>
+
+      <div class="ct-form-row">
+        <input id="ctTitle" type="text" class="ct-input" placeholder="যেমন: ক্লায়েন্ট ডেমো কল বা প্রপোজাল রিভিউ...">
+        <button type="button" class="ct-btn" id="ctAddBtn">+ শিডিউল করুন</button>
+      </div>
+
+      <div class="ct-msg" id="ctStatusMsg"></div>
+    </div>
+
+    <!-- ডান কলাম: Schedule Agenda & Reminders -->
+    <div class="ct-card">
+      <h4>২. শিডিউল তালিকা ও রিমাইন্ডার কিউ</h4>
+
+      <div class="ct-filter-bar">
+        <button type="button" class="ct-tab active" data-ctfilter="ALL">সব (All)</button>
+        <button type="button" class="ct-tab" data-ctfilter="Activity">Activity</button>
+        <button type="button" class="ct-tab" data-ctfilter="Reminder">Reminder</button>
+        <button type="button" class="ct-tab" data-ctfilter="Task">Task</button>
+      </div>
+
+      <div id="ctAgendaList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const SCHED_KEY = "trtt_clientflow_schedule_v1";
+    let scheduleItems = JSON.parse(localStorage.getItem(SCHED_KEY) || "null") || [
+      {
+        id: "S-1",
+        type: "Activity",
+        clientName: "Saddam Hosen",
+        title: "CRM Pipeline & Automation Walkthrough",
+        date: "2026-12-13",
+        time: "11:00",
+        done: false
+      },
+      {
+        id: "S-2",
+        type: "Reminder",
+        clientName: "Marco Bellini",
+        title: "Follow up on EUR proposal & onboarding timeline",
+        date: "2026-12-14",
+        time: "15:00",
+        done: false
+      }
+    ];
+    let activeFilter = "ALL";
+
+    function saveSchedule() {
+      localStorage.setItem(SCHED_KEY, JSON.stringify(scheduleItems));
+    }
+
+    function getAvailableLeads() {
+      if (Array.isArray(window.leads) && window.leads.length) return window.leads;
+      const key = Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_leads_")) || "trtt_clientflow_leads_v5";
+      return JSON.parse(localStorage.getItem(key) || "[]");
+    }
+
+    function mirrorToMainTasks(title, dateStr) {
+      const taskObj = {
+        id: "T-CT-" + Date.now() + "-" + Math.floor(Math.random() * 99),
+        text: title,
+        date: dateStr || "Today",
+        done: false
+      };
+      if (Array.isArray(window.tasks)) {
+        window.tasks.unshift(taskObj);
+        if (typeof window.saveState === "function") window.saveState();
+        if (typeof window.renderAll === "function") window.renderAll();
+      } else {
+        const tKey = Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_tasks_")) || "trtt_clientflow_tasks_v5";
+        const arr = JSON.parse(localStorage.getItem(tKey) || "[]");
+        arr.unshift(taskObj);
+        localStorage.setItem(tKey, JSON.stringify(arr));
+      }
+    }
+
+    window.renderCalendarTaskManager = function () {
+      const leads = getAvailableLeads();
+      const picker = document.getElementById("ctClient");
+      const prevClient = picker.value;
+
+      picker.innerHTML = `<option value="General">General / Internal</option>` +
+        leads.map(l => `<option value="${l.name}">${l.name} (${l.company})</option>`).join("");
+      if (prevClient) picker.value = prevClient;
+
+      const sorted = [...scheduleItems].sort((a, b) => {
+        const keyA = (a.date || "9999-12-31") + " " + (a.time || "23:59");
+        const keyB = (b.date || "9999-12-31") + " " + (b.time || "23:59");
+        return keyA.localeCompare(keyB);
+      });
+
+      const filtered = activeFilter === "ALL"
+        ? sorted
+        : sorted.filter(item => item.type === activeFilter);
+
+      const openCount = scheduleItems.filter(i => !i.done).length;
+      document.getElementById("ctUpcomingCount").textContent = openCount + " active scheduled";
+
+      const listBox = document.getElementById("ctAgendaList");
+      listBox.innerHTML = filtered.length
+        ? filtered.map(item => `
+            <div class="ct-item ${item.type === "Reminder" ? "rem" : ""} ${item.done ? "done" : ""}">
+              <div>
+                <div style="font-weight:700;${item.done ? "text-decoration:line-through;" : ""}">
+                  [${item.type}] ${item.title}
+                </div>
+                <div style="font-size:0.74rem;color:#38BDF8;margin-top:2px;">Client: ${item.clientName}</div>
+                <div class="ct-time">🗓 ${item.date || "Unscheduled"} · ⏰ ${item.time || "--:--"}</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-shrink:0;">
+                <button type="button" class="ct-btn ghost" style="padding:4px 8px;font-size:0.72rem;" onclick="window.toggleCtItem('${item.id}')">${item.done ? "Reopen" : "Done"}</button>
+                <button type="button" class="ct-btn ghost" style="padding:4px 8px;font-size:0.72rem;" onclick="window.deleteCtItem('${item.id}')">X</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="ct-item" style="color:#94A3B8;">এই ক্যাটাগরিতে কোনো শিডিউল নেই।</div>`;
+    };
+
+    window.toggleCtItem = function (id) {
+      scheduleItems = scheduleItems.map(i => i.id === id ? { ...i, done: !i.done } : i);
+      saveSchedule();
+      window.renderCalendarTaskManager();
+    };
+
+    window.deleteCtItem = function (id) {
+      scheduleItems = scheduleItems.filter(i => i.id !== id);
+      saveSchedule();
+      window.renderCalendarTaskManager();
+    };
+
+    document.querySelectorAll(".ct-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        activeFilter = tab.dataset.ctfilter;
+        document.querySelectorAll(".ct-tab").forEach(t => t.classList.toggle("active", t === tab));
+        window.renderCalendarTaskManager();
+      });
+    });
+
+    document.getElementById("ctAddBtn").addEventListener("click", () => {
+      const titleInp = document.getElementById("ctTitle");
+      const title = titleInp.value.trim();
+      const msg = document.getElementById("ctStatusMsg");
+      if (!title) {
+        msg.style.color = "#F472B6";
+        msg.textContent = "আগে Activity / Reminder-এর শিরোনাম লিখুন।";
+        return;
+      }
+
+      const type = document.getElementById("ctType").value;
+      const clientName = document.getElementById("ctClient").value || "General";
+      const date = document.getElementById("ctDate").value || "2026-12-13";
+      const time = document.getElementById("ctTime").value || "10:00";
+
+      scheduleItems.push({
+        id: "S-" + Date.now() + "-" + Math.floor(Math.random() * 99),
+        type,
+        clientName,
+        title,
+        date,
+        time,
+        done: false
+      });
+
+      saveSchedule();
+      mirrorToMainTasks("[" + type + "] " + title + " (" + clientName + ")", date + " " + time);
+
+      titleInp.value = "";
+      msg.style.color = "#34D399";
+      msg.textContent = type + " শিডিউল হয়েছে (" + date + " · " + time + ")।";
+      window.renderCalendarTaskManager();
+    });
+
+    window.renderCalendarTaskManager();
+  })();
+</script>
