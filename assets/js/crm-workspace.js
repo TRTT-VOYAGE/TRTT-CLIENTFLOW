@@ -135,10 +135,18 @@
     byId("crm-cancel-add").addEventListener("click",()=>byId("crm-add-dialog").close());
     byId("crm-add-form").addEventListener("submit",e=>{
       e.preventDefault();const form=e.currentTarget,values=new FormData(form);
-      const name=String(values.get("name")||"").trim(),contact=String(values.get("contact")||"").trim(),email=String(values.get("email")||"").trim();
+      const name=String(values.get("name")||"").trim(),contact=String(values.get("contact")||"").trim(),email=String(values.get("email")||"").trim(),phone=String(values.get("phone")||"").trim();
       if(!name||!contact||!email){return;}
+      if(!window.CLIENTFLOW_CRM_IDENTITY){toast("Customer validation is unavailable. No record was added.");return;}
+      const duplicate=window.CLIENTFLOW_CRM_IDENTITY.findDuplicate(customers,{email,phone});
+      if(duplicate){
+        toast(duplicate.field==="email"?"A customer with this email already exists.":"A customer with this phone number already exists.");
+        const field=byId("crm-add-form").elements[duplicate.field];
+        if(field)field.focus();
+        return;
+      }
       const id="CF-"+String(1001+customers.length).padStart(4,"0");
-      customers.unshift({id,name,contact,email,phone:String(values.get("phone")||"").trim()||"Not provided",type:"Company",status:String(values.get("status")),owner:"Unassigned",updated:"Just now"});
+      customers.unshift({id,name,contact,email,phone:phone||"Not provided",type:"Company",status:String(values.get("status")),owner:"Unassigned",updated:"Just now"});
       sampleTimeline[id]=[["Customer created","A preview customer was added in this browser session."]];
       form.reset();byId("crm-add-dialog").close();query="";status="All";byId("crm-search").value="";byId("crm-status").value="All";renderRows();toast("Preview customer added in this session.");
     });
