@@ -1,0 +1,289 @@
+<!-- =========================================================================
+     TRTT CLIENTFLOW DIAMOND EDITION — LEAD CAPTURE & QUALIFICATION MODULE
+     Theme: #11152D | Gold (#FFD700) | Cyan (#38BDF8) | Pink (#F472B6)
+     ========================================================================= -->
+<style>
+  .lq-shell {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-top: 3px solid #FFD700;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 16px;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  .lq-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2C366B;
+    margin-bottom: 16px;
+  }
+  .lq-title { color: #FFD700; font-size: 1.05rem; font-weight: 800; }
+  .lq-sub { color: #94A3B8; font-size: 0.78rem; }
+  .lq-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 16px;
+  }
+  .lq-card {
+    background: #11152D;
+    border: 1px solid #2C366B;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .lq-card h4 { color: #38BDF8; font-size: 0.9rem; margin-bottom: 10px; }
+  .lq-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .lq-field { margin-bottom: 8px; }
+  .lq-field label {
+    display: block;
+    font-size: 0.74rem;
+    color: #94A3B8;
+    margin-bottom: 3px;
+  }
+  .lq-field input, .lq-field select {
+    width: 100%;
+    background: #181E3E;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.82rem;
+  }
+  .lq-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    margin-bottom: 7px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .lq-score-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 10px 0 12px;
+  }
+  .lq-score-num { font-size: 1.25rem; font-weight: 800; color: #FFD700; }
+  .lq-tier {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+  .tier-hot  { background: rgba(52, 211, 153, 0.18); color: #34D399; }
+  .tier-warm { background: rgba(255, 215, 0, 0.18); color: #FFD700; }
+  .tier-cold { background: rgba(244, 114, 182, 0.18); color: #F472B6; }
+
+  .lq-btn {
+    background: #FFD700;
+    color: #11152D;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+  }
+  .lq-msg {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: #34D399;
+    min-height: 18px;
+  }
+  @media (max-width: 820px) {
+    .lq-grid, .lq-row { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="lq-shell" id="leadCaptureQualModule">
+  <div class="lq-head">
+    <div>
+      <div class="lq-title">🎯 LEAD CAPTURE &amp; QUALIFICATION ENGINE</div>
+      <div class="lq-sub">নতুন লিড ক্যাপচার, BANT/Fit যাচাই স্কোর এবং পাইপলাইন স্টেজে পুশ (Local / Synced State)</div>
+    </div>
+    <span style="font-size:0.75rem;color:#38BDF8;font-weight:700;">T-31–40 · CRM Intelligence</span>
+  </div>
+
+  <div class="lq-grid">
+    <!-- বাম কলাম: Lead Capture ফর্ম -->
+    <div class="lq-card">
+      <h4>১. নতুন লিড ক্যাপচার (Lead Capture)</h4>
+      <div class="lq-row">
+        <div class="lq-field">
+          <label>লিড / ক্লায়েন্টের নাম *</label>
+          <input id="lqName" type="text" placeholder="যেমন: করিম উদ্দিন">
+        </div>
+        <div class="lq-field">
+          <label>কোম্পানি / ব্যবসা</label>
+          <input id="lqCompany" type="text" placeholder="যেমন: করিম এন্টারপ্রাইজ">
+        </div>
+      </div>
+
+      <div class="lq-row">
+        <div class="lq-field">
+          <label>ফোন / WhatsApp</label>
+          <input id="lqPhone" type="text" placeholder="+880 17XX-XXXXXX">
+        </div>
+        <div class="lq-field">
+          <label>লিড সোর্স (Source)</label>
+          <select id="lqSource">
+            <option value="WhatsApp / Direct">WhatsApp / Direct</option>
+            <option value="Facebook / Social">Facebook / Social</option>
+            <option value="Referral">Referral</option>
+            <option value="Website / Inbound">Website / Inbound</option>
+            <option value="International Inquiry">International Inquiry</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="lq-row">
+        <div class="lq-field">
+          <label>সেগমেন্ট</label>
+          <select id="lqSegment">
+            <option value="SME">SME</option>
+            <option value="E-Commerce">E-Commerce</option>
+            <option value="Enterprise">Enterprise</option>
+            <option value="International">International</option>
+          </select>
+        </div>
+        <div class="lq-field">
+          <label>আনুমানিক বাজেট (BDT)</label>
+          <input id="lqBudget" type="number" min="0" value="25000">
+        </div>
+      </div>
+
+      <div class="lq-field">
+        <label>প্রাথমিক চাহিদা / ফলো-আপ নোট</label>
+        <input id="lqNeed" type="text" placeholder="যেমন: ক্লায়েন্ট ও লিড ট্র্যাকিং সিস্টেম প্রয়োজন">
+      </div>
+    </div>
+
+    <!-- ডান কলাম: Lead Qualification স্কোরিং -->
+    <div class="lq-card">
+      <h4>২. লিড কোয়ালিফিকেশন চেকলিস্ট (Qualification)</h4>
+
+      <label class="lq-check">
+        <input type="checkbox" class="lq-crit" data-pts="25" checked>
+        <span><strong>Budget Verified (+25):</strong> ক্লায়েন্টের বাজেট বা পেমেন্ট সক্ষমতা পরিষ্কার</span>
+      </label>
+      <label class="lq-check">
+        <input type="checkbox" class="lq-crit" data-pts="25" checked>
+        <span><strong>Decision Maker (+25):</strong> মূল সিদ্ধান্ত গ্রহণকারীর সাথে কথা হয়েছে</span>
+      </label>
+      <label class="lq-check">
+        <input type="checkbox" class="lq-crit" data-pts="25">
+        <span><strong>Clear Need &amp; Fit (+25):</strong> TRTT CLIENTFLOW দিয়ে সমস্যার সমাধান মেলে</span>
+      </label>
+      <label class="lq-check">
+        <input type="checkbox" class="lq-crit" data-pts="25">
+        <span><strong>Urgent Timeline (+25):</strong> আগামী ৩০ দিনের মধ্যে শুরু করতে আগ্রহী</span>
+      </label>
+
+      <div class="lq-score-box">
+        <div>
+          <div style="font-size:0.74rem;color:#94A3B8;">Qualification Score</div>
+          <div class="lq-score-num" id="lqScoreDisplay">50 / 100</div>
+        </div>
+        <span class="lq-tier tier-warm" id="lqTierBadge">WARM LEAD</span>
+      </div>
+
+      <button type="button" class="lq-btn" id="lqSubmitBtn">কোয়ালিফাইড লিড হিসেবে সংরক্ষণ করুন</button>
+      <div class="lq-msg" id="lqStatusMsg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    function calcScore() {
+      let score = 0;
+      document.querySelectorAll(".lq-crit").forEach(cb => {
+        if (cb.checked) score += Number(cb.dataset.pts || 0);
+      });
+      const badge = document.getElementById("lqTierBadge");
+      document.getElementById("lqScoreDisplay").textContent = score + " / 100";
+
+      if (score >= 75) {
+        badge.textContent = "HOT / QUALIFIED";
+        badge.className = "lq-tier tier-hot";
+      } else if (score >= 50) {
+        badge.textContent = "WARM LEAD";
+        badge.className = "lq-tier tier-warm";
+      } else {
+        badge.textContent = "COLD / EARLY";
+        badge.className = "lq-tier tier-cold";
+      }
+      return score;
+    }
+
+    document.querySelectorAll(".lq-crit").forEach(cb => {
+      cb.addEventListener("change", calcScore);
+    });
+
+    document.getElementById("lqSubmitBtn").addEventListener("click", () => {
+      const name = document.getElementById("lqName").value.trim();
+      const msg = document.getElementById("lqStatusMsg");
+      if (!name) {
+        msg.style.color = "#F472B6";
+        msg.textContent = "আগে লিড / ক্লায়েন্টের নাম লিখুন।";
+        return;
+      }
+
+      const score = calcScore();
+      const stage = score >= 75 ? "Qualified" : (score >= 50 ? "New" : "New");
+      const source = document.getElementById("lqSource").value;
+      const need = document.getElementById("lqNeed").value.trim();
+      const newLead = {
+        id: "L-" + Math.floor(100 + Math.random() * 900),
+        name,
+        company: document.getElementById("lqCompany").value.trim() || "Independent",
+        phone: document.getElementById("lqPhone").value.trim() || "-",
+        segment: document.getElementById("lqSegment").value,
+        valueBdt: Number(document.getElementById("lqBudget").value || 0),
+        stage,
+        followup: need || ("Source: " + source),
+        notes: ["Captured via Lead Engine (" + source + ") · Score: " + score + "/100"]
+      };
+
+      if (Array.isArray(window.leads)) {
+        window.leads.unshift(newLead);
+        if (typeof window.saveState === "function") window.saveState();
+        if (typeof window.renderAll === "function") window.renderAll();
+      } else {
+        const key = Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_leads_")) || "trtt_clientflow_leads_v5";
+        const arr = JSON.parse(localStorage.getItem(key) || "[]");
+        arr.unshift(newLead);
+        localStorage.setItem(key, JSON.stringify(arr));
+      }
+
+      msg.style.color = "#34D399";
+      msg.textContent = name + " সংরক্ষিত হয়েছে (Score: " + score + "/100 · Stage: " + stage + ")।";
+
+      document.getElementById("lqName").value = "";
+      document.getElementById("lqCompany").value = "";
+      document.getElementById("lqPhone").value = "";
+      document.getElementById("lqNeed").value = "";
+    });
+
+    calcScore();
+  })();
+</script>
