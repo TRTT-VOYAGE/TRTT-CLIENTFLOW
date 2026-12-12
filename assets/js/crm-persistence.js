@@ -10,12 +10,15 @@
   "use strict";
 
   const KEY = "trtt.clientflow.crm.workspace.v1";
-  const VERSION = 1;
+  const VERSION = 2;
   const MAX_CUSTOMERS = 5000;
   const MAX_TASKS = 10000;
+  const MAX_OPPORTUNITIES = 10000;
   const MAX_AUDIT = 500;
   const STATUSES = new Set(["Active", "Lead", "Inactive"]);
   const TASK_STATUSES = new Set(["Open", "In Progress", "Done", "Cancelled"]);
+  const OPPORTUNITY_STAGES = new Set(["Qualification", "Discovery", "Proposal", "Negotiation", "Won", "Lost"]);
+  const CURRENCIES = new Set(["BDT", "EUR", "USD"]);
   const PREFS = new Set(["unknown", "granted", "withdrawn"]);
 
   const isObject = value => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -60,10 +63,24 @@
     return { id, customerId, title, owner, dueAt, status };
   }
 
+  function normalizeOpportunity(value, customerIds) {
+    if (!isObject(value)) return null;
+    const id = clean(value.id, 80), customerId = clean(value.customerId, 64);
+    const title = clean(value.title, 140), owner = clean(value.owner, 80, true) || "Unassigned";
+    const stage = OPPORTUNITY_STAGES.has(value.stage) ? value.stage : null;
+    const currency = CURRENCIES.has(value.currency) ? value.currency : null;
+    const amount = Number(value.amount), expectedCloseAt = clean(value.expectedCloseAt, 64, true);
+    if (!id || !customerId || !title || !stage || !currency || !Number.isFinite(amount) || amount < 0 || amount > 1000000000000) return null;
+    if (!customerIds.has(customerId) || (expectedCloseAt && !Number.isFinite(Date.parse(expectedCloseAt)))) return null;
+    return { id, customerId, title, owner, stage, currency, amount, expectedCloseAt };
+  }
+
   function normalizeSnapshot(value) {
-    if (!isObject(value) || value.schemaVersion !== VERSION) return null;
+    if (!isObject(value) || ![1, VERSION].includes(value.schemaVersion)) return null;
     if (!Array.isArray(value.customers) || !Array.isArray(value.tasks) || !Array.isArray(value.audit)) return null;
     if (value.customers.length > MAX_CUSTOMERS || value.tasks.length > MAX_TASKS || value.audit.length > MAX_AUDIT) return null;
+    if (value.schemaVersion === VERSION && !Array.isArray(value.opportunities)) return null;
+    if (Array.isArray(value.opportunities) && value.opportunities.length > MAX_OPPORTUNITIES) return null;
 
     const customers = value.customers.map(normalizeCustomer);
     if (customers.some(item => !item)) return null;
@@ -74,6 +91,11 @@
     if (tasks.some(item => !item)) return null;
     const taskIds = new Set(tasks.map(item => item.id));
     if (taskIds.size !== tasks.length) return null;
+
+    const opportunities = (value.opportunities || []).map(item => normalizeOpportunity(item, customerIds));
+    if (opportunities.some(item => !item)) return null;
+    const opportunityIds = new Set(opportunities.map(item => item.id));
+    if (opportunityIds.size !== opportunities.length) return null;
 
     const timeline = Object.create(null);
     if (value.timeline !== undefined && !isObject(value.timeline)) return null;
@@ -108,6 +130,7 @@
       savedAt: clean(value.savedAt, 64, true) || new Date().toISOString(),
       customers,
       tasks,
+      opportunities,
       timeline,
       audit
     };

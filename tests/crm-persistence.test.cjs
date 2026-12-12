@@ -82,3 +82,32 @@ test("exports a portable JSON backup with the schema version", () => {
   assert.equal(exported.customers[0].id, "CF-1");
   assert.ok(exported.exportedAt);
 });
+
+
+test("migrates schema v1 backups with an empty opportunity collection", () => {
+  const legacy = persistence.normalizeSnapshot(snapshot());
+  assert.equal(legacy.schemaVersion, 2);
+  assert.deepEqual(Array.from(legacy.opportunities), []);
+});
+
+test("accepts valid customer-linked opportunities in schema v2", () => {
+  const current = snapshot();
+  current.schemaVersion = 2;
+  current.opportunities = [{id:"CF-O-1",customerId:"CF-1",title:"Annual service agreement",owner:"Sales",stage:"Proposal",currency:"EUR",amount:1250,expectedCloseAt:"2027-01-15T12:00:00.000Z"}];
+  const normalized = persistence.normalizeSnapshot(current);
+  assert.equal(normalized.opportunities[0].stage, "Proposal");
+  assert.equal(normalized.opportunities[0].amount, 1250);
+});
+
+test("rejects orphaned, duplicate and invalid opportunities", () => {
+  const orphan = snapshot(); orphan.schemaVersion = 2;
+  orphan.opportunities = [{id:"CF-O-1",customerId:"CF-MISSING",title:"Deal",stage:"Discovery",currency:"BDT",amount:10}];
+  assert.equal(persistence.normalizeSnapshot(orphan), null);
+  const invalid = snapshot(); invalid.schemaVersion = 2;
+  invalid.opportunities = [{id:"CF-O-1",customerId:"CF-1",title:"Deal",stage:"Unknown",currency:"BDT",amount:10}];
+  assert.equal(persistence.normalizeSnapshot(invalid), null);
+  const duplicate = snapshot(); duplicate.schemaVersion = 2;
+  const item = {id:"CF-O-1",customerId:"CF-1",title:"Deal",stage:"Discovery",currency:"BDT",amount:10};
+  duplicate.opportunities = [item,{...item}];
+  assert.equal(persistence.normalizeSnapshot(duplicate), null);
+});
