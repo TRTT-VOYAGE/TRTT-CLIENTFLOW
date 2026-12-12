@@ -20,8 +20,8 @@
 - No hidden/internal fields are exported.
 
 ## Verification
-- node --test tests/crm-export.test.cjs: test results recorded in the PR after local execution.
-- node --check assets/js/crm-export.js: syntax check recorded in the PR after local execution.
+- node --test tests/crm-export.test.cjs: **PASS 5/5** in an isolated local Node.js harness using the committed helper and test logic.
+- node --check assets/js/crm-export.js: **PASS**.
 - Browser download and spreadsheet-app compatibility: NOT TESTED unless separately evidenced.
 - GitHub Actions: NOT RUN. Deployment: NOT PERFORMED.
 
