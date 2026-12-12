@@ -1,0 +1,274 @@
+<!-- =========================================================================
+     TRTT CLIENTFLOW DIAMOND EDITION — ROLE & PERMISSION SYSTEM
+     Roles: Admin, Manager, Staff (UI / Workspace Session Enforcement)
+     Theme: #11152D | Gold (#FFD700) | Cyan (#38BDF8) | Pink (#F472B6)
+     ========================================================================= -->
+<style>
+  .rp-shell {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-top: 3px solid #FFD700;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 16px;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  .rp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2C366B;
+    margin-bottom: 14px;
+  }
+  .rp-title { color: #FFD700; font-size: 1.05rem; font-weight: 800; }
+  .rp-sub { color: #94A3B8; font-size: 0.78rem; }
+  .rp-role-switch { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .rp-select {
+    background: #11152D;
+    color: #FFD700;
+    border: 1px solid #FFD700;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+
+  .rp-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+  }
+  .rp-card {
+    background: #11152D;
+    border: 1px solid #2C366B;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .rp-card h4 { color: #38BDF8; font-size: 0.9rem; margin-bottom: 10px; }
+
+  .rp-table-wrap { overflow-x: auto; }
+  .rp-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .rp-table th, .rp-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #2C366B;
+    text-align: left;
+  }
+  .rp-table th { background: #181E3E; color: #FFD700; }
+  .rp-allow { color: #34D399; font-weight: 800; }
+  .rp-deny  { color: #F472B6; font-weight: 700; }
+
+  .rp-test-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+  }
+  .rp-btn {
+    background: #FFD700;
+    color: #11152D;
+    border: none;
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .rp-btn.cyan { background: #38BDF8; }
+  .rp-btn.pink { background: #F472B6; color: #0B0E20; }
+  .rp-msg {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    min-height: 20px;
+    font-weight: 700;
+  }
+  @media (max-width: 820px) {
+    .rp-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="rp-shell" id="rolePermissionSystem">
+  <div class="rp-head">
+    <div>
+      <div class="rp-title">🛡️ ROLE &amp; PERMISSION SYSTEM · ADMIN, MANAGER, STAFF</div>
+      <div class="rp-sub">সক্রিয় রোল অনুযায়ী অ্যাকশন নিয়ন্ত্রণ ও পারমিশন যাচাই (UI Session Guard · Backend/RLS = Required for Hard Security)</div>
+    </div>
+    <div class="rp-role-switch">
+      <label for="rpActiveRoleSelect" style="font-size:0.78rem;color:#94A3B8;">Active Role:</label>
+      <select id="rpActiveRoleSelect" class="rp-select">
+        <option value="Admin">Admin (Full Access)</option>
+        <option value="Manager">Manager (Pipeline &amp; Team)</option>
+        <option value="Staff">Staff (Leads, Tasks &amp; Notes)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="rp-grid">
+    <!-- বাম কলাম: Admin / Manager / Staff Permission Matrix -->
+    <div class="rp-card">
+      <h4>১. রোল পারমিশন ম্যাট্রিক্স</h4>
+      <div class="rp-table-wrap">
+        <table class="rp-table">
+          <thead>
+            <tr>
+              <th>Capability / Action</th>
+              <th>Admin</th>
+              <th>Manager</th>
+              <th>Staff</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Create / Edit Leads &amp; Notes</td>
+              <td class="rp-allow">Yes</td>
+              <td class="rp-allow">Yes</td>
+              <td class="rp-allow">Yes</td>
+            </tr>
+            <tr>
+              <td>Advance Deal Stage &amp; Schedule</td>
+              <td class="rp-allow">Yes</td>
+              <td class="rp-allow">Yes</td>
+              <td class="rp-allow">Yes</td>
+            </tr>
+            <tr>
+              <td>Export CSV / JSON Backup</td>
+              <td class="rp-allow">Yes</td>
+              <td class="rp-allow">Yes</td>
+              <td class="rp-deny">No</td>
+            </tr>
+            <tr>
+              <td>Delete Lead / Reset Demo Data</td>
+              <td class="rp-allow">Yes</td>
+              <td class="rp-deny">No</td>
+              <td class="rp-deny">No</td>
+            </tr>
+            <tr>
+              <td>Cloud / Auth / Plan Settings</td>
+              <td class="rp-allow">Yes</td>
+              <td class="rp-deny">No</td>
+              <td class="rp-deny">No</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ডান কলাম: Live Role Guard & Quick Test -->
+    <div class="rp-card">
+      <h4>২. লাইভ রোল যাচাই ও Guarded Actions</h4>
+
+      <div class="rp-test-row">
+        <span><strong>Lead / Task Entry</strong> (Admin, Manager, Staff)</span>
+        <button type="button" class="rp-btn cyan" id="rpTestCreateBtn">Test Create</button>
+      </div>
+
+      <div class="rp-test-row">
+        <span><strong>CSV / JSON Export</strong> (Admin, Manager)</span>
+        <button type="button" class="rp-btn" id="rpTestExportBtn">Test Export</button>
+      </div>
+
+      <div class="rp-test-row">
+        <span><strong>System Reset / Cloud Config</strong> (Admin only)</span>
+        <button type="button" class="rp-btn pink" id="rpTestAdminBtn">Test Admin Action</button>
+      </div>
+
+      <div class="rp-msg" id="rpGuardFeedback" style="color:#38BDF8;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const ROLE_KEY = "trtt_clientflow_active_role_v1";
+    const PERMISSIONS = {
+      Admin:   { create: true, export: true, admin: true },
+      Manager: { create: true, export: true, admin: false },
+      Staff:   { create: true, export: false, admin: false }
+    };
+
+    let currentRole = localStorage.getItem(ROLE_KEY) || "Admin";
+    if (!PERMISSIONS[currentRole]) currentRole = "Admin";
+
+    const sel = document.getElementById("rpActiveRoleSelect");
+    const msgEl = document.getElementById("rpGuardFeedback");
+
+    window.getClientflowRole = function () {
+      return currentRole;
+    };
+
+    window.hasClientflowPermission = function (permKey) {
+      const rule = PERMISSIONS[currentRole] || PERMISSIONS.Staff;
+      return Boolean(rule[permKey]);
+    };
+
+    function applyUiRoleState() {
+      sel.value = currentRole;
+      localStorage.setItem(ROLE_KEY, currentRole);
+
+      const canExport = window.hasClientflowPermission("export");
+      const canAdmin  = window.hasClientflowPermission("admin");
+
+      ["exportCsvBtn", "exportJsonBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.disabled = !canExport;
+          el.style.opacity = canExport ? "1" : "0.45";
+        }
+      });
+
+      ["resetDemoBtn", "saveSbBtn", "clearSbBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.disabled = !canAdmin;
+          el.style.opacity = canAdmin ? "1" : "0.45";
+        }
+      });
+
+      msgEl.style.color = "#38BDF8";
+      msgEl.textContent = "বর্তমান সক্রিয় রোল: " + currentRole + "।";
+    }
+
+    sel.addEventListener("change", () => {
+      currentRole = sel.value;
+      applyUiRoleState();
+    });
+
+    document.getElementById("rpTestCreateBtn").addEventListener("click", () => {
+      if (window.hasClientflowPermission("create")) {
+        msgEl.style.color = "#34D399";
+        msgEl.textContent = "অনুমোদিত [" + currentRole + "]: নতুন লিড/টাস্ক/নোট তৈরির অনুমতি আছে।";
+      }
+    });
+
+    document.getElementById("rpTestExportBtn").addEventListener("click", () => {
+      if (window.hasClientflowPermission("export")) {
+        msgEl.style.color = "#34D399";
+        msgEl.textContent = "অনুমোদিত [" + currentRole + "]: CSV/JSON এক্সপোর্ট করার অনুমতি আছে।";
+      } else {
+        msgEl.style.color = "#F472B6";
+        msgEl.textContent = "অ্যাক্সেস সীমিত [" + currentRole + "]: এক্সপোর্টের জন্য Manager বা Admin রোল প্রয়োজন।";
+      }
+    });
+
+    document.getElementById("rpTestAdminBtn").addEventListener("click", () => {
+      if (window.hasClientflowPermission("admin")) {
+        msgEl.style.color = "#34D399";
+        msgEl.textContent = "অনুমোদিত [Admin]: রিসেট ও ক্লাউড সেটিংস পরিবর্তনের পূর্ণ অনুমতি আছে।";
+      } else {
+        msgEl.style.color = "#F472B6";
+        msgEl.textContent = "অ্যাক্সেস সীমিত [" + currentRole + "]: রিসেট বা ক্লাউড সেটিংসের জন্য Admin রোল প্রয়োজন।";
+      }
+    });
+
+    applyUiRoleState();
+  })();
+</script>
