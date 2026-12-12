@@ -59,3 +59,44 @@
 .crm-segment[aria-pressed="true"] b{background:#d6a54222;color:var(--gold-soft)}
 .crm-segment:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 @media(max-width:520px){.crm-segment-bar{align-items:stretch}.crm-segment-label{width:100%}.crm-segment{flex:1;justify-content:space-between}}
+
+
+/* T-24 — Diamond CRM workspace foundation */
+.crm-workspace{width:min(100%,1240px);margin-inline:auto;gap:22px}
+.crm-workspace>.page-heading{
+  position:relative;isolation:isolate;overflow:hidden;align-items:center;
+  min-height:210px;margin:0;padding:clamp(22px,4vw,38px);
+  border:1px solid #303a60;border-radius:22px;
+  background:radial-gradient(ellipse at 92% 8%,#7851a922,transparent 42%),
+    radial-gradient(ellipse at 0% 100%,#87ceeb12,transparent 48%),
+    linear-gradient(135deg,#171d39 0%,#11152d 68%,#0b0e1c 100%);
+  box-shadow:0 18px 48px #05071335;
+}
+.crm-workspace>.page-heading:after{
+  content:"";position:absolute;z-index:-1;right:-54px;top:-112px;width:280px;height:280px;
+  border:1px solid #d6a54228;border-radius:50%;
+  box-shadow:0 0 0 28px #d6a54208,0 0 0 58px #87ceeb08;
+}
+.crm-workspace>.page-heading>div{max-width:680px;min-width:0}
+.crm-workspace>.page-heading .eyebrow{font-size:10px;letter-spacing:.19em}
+.crm-workspace>.page-heading h1{font-size:clamp(30px,4.2vw,48px);line-height:1.04;letter-spacing:-.055em}
+.crm-workspace>.page-heading .subheading{max-width:560px;margin-top:12px;font-size:14px;line-height:1.65}
+.crm-workspace>.page-heading .preview-pill{position:relative;z-index:1;flex:none}
+.crm-demo-note{
+  align-items:center;gap:13px;padding:14px 17px;border-color:#303a60;
+  background:linear-gradient(100deg,#141a31,#11152d);color:#aab4d1;
+  font-size:11px;line-height:1.55;border-radius:14px
+}
+.crm-demo-note>span{display:grid;place-items:center;width:34px;height:34px;flex:none;
+  border:1px solid #67e8f933;border-radius:10px;background:#67e8f910;color:#67e8f9}
+.crm-demo-note strong{color:#f0cc7a}
+.crm-toolbar{align-items:flex-end;gap:16px;margin-top:4px}
+.crm-toolbar-copy{min-width:0}
+.crm-toolbar-copy h2{font-size:clamp(20px,2.4vw,26px);letter-spacing:-.045em}
+.crm-toolbar-copy p{max-width:620px;font-size:12px;line-height:1.55}
+.crm-actions{gap:8px}
+.crm-search,.crm-filter{height:44px;font-size:12px;border-radius:11px}
+.crm-primary,.crm-secondary{min-height:44px;height:44px;border-radius:11px;font-size:12px}
+.crm-primary{padding-inline:17px;box-shadow:0 7px 20px #d6a54220}
+.crm-primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.crm-secondary:hover{border-color:#67e8f977;color:#f7f8ff;background:#67e8f90a}
