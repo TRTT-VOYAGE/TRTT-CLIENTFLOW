@@ -1,0 +1,332 @@
+<!-- =========================================================================
+     TRTT CLIENTFLOW DIAMOND EDITION — WORKFLOW AUTOMATION (FOLLOW-UP & RULES)
+     Theme: #11152D | Gold (#FFD700) | Cyan (#38BDF8) | Pink (#F472B6)
+     ========================================================================= -->
+<style>
+  .wa-shell {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-top: 3px solid #34D399;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 16px;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  .wa-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2C366B;
+    margin-bottom: 14px;
+  }
+  .wa-title { color: #FFD700; font-size: 1.05rem; font-weight: 800; }
+  .wa-sub { color: #94A3B8; font-size: 0.78rem; }
+  .wa-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+  }
+  .wa-card {
+    background: #11152D;
+    border: 1px solid #2C366B;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .wa-card h4 { color: #38BDF8; font-size: 0.9rem; margin-bottom: 10px; }
+
+  .wa-rule-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+  }
+  .wa-rule-title { font-weight: 700; color: #F8FAFC; }
+  .wa-rule-desc { font-size: 0.72rem; color: #94A3B8; margin-top: 2px; }
+
+  .wa-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .wa-select, .wa-input {
+    background: #181E3E;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+  }
+  .wa-input { flex: 1; min-width: 170px; }
+  .wa-btn {
+    background: #FFD700;
+    color: #11152D;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .wa-btn.cyan { background: #38BDF8; }
+  .wa-btn.ghost {
+    background: transparent;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+  }
+
+  .wa-queue-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-left: 3px solid #FFD700;
+    border-radius: 8px;
+    margin-bottom: 7px;
+    font-size: 0.79rem;
+  }
+  .wa-msg { margin-top: 8px; font-size: 0.78rem; color: #34D399; min-height: 18px; }
+
+  @media (max-width: 820px) {
+    .wa-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="wa-shell" id="workflowAutomationModule">
+  <div class="wa-head">
+    <div>
+      <div class="wa-title">⚙️ WORKFLOW AUTOMATION · FOLLOW-UP &amp; RULES</div>
+      <div class="wa-sub">স্বয়ংক্রিয় ফলো-আপ রুল, Stage-Triggered Reminders এবং Action Queue (Local / Synced State)</div>
+    </div>
+    <button type="button" class="wa-btn cyan" id="waRunRulesBtn">Run Rules on Current Leads</button>
+  </div>
+
+  <div class="wa-grid">
+    <!-- বাম কলাম: Automated Rules -->
+    <div class="wa-card">
+      <h4>১. স্বয়ংক্রিয় রুলসমূহ (Automated Rules)</h4>
+
+      <div class="wa-rule-row">
+        <div>
+          <div class="wa-rule-title">Proposal স্টেজে গেলে ফলো-আপ রিমাইন্ডার</div>
+          <div class="wa-rule-desc">কোনো লিড Proposal-এ থাকলে প্রপোজাল ফলো-আপ অ্যাকশন যুক্ত করবে</div>
+        </div>
+        <input type="checkbox" class="wa-rule-toggle" data-rule="proposal_followup" checked>
+      </div>
+
+      <div class="wa-rule-row">
+        <div>
+          <div class="wa-rule-title">Qualified লিড হলে কল/ডেমো শিডিউল</div>
+          <div class="wa-rule-desc">Qualified লিডের জন্য দ্রুত ডেমো/কলের ফলো-আপ আইটেম তৈরি করবে</div>
+        </div>
+        <input type="checkbox" class="wa-rule-toggle" data-rule="qualified_demo" checked>
+      </div>
+
+      <div class="wa-rule-row">
+        <div>
+          <div class="wa-rule-title">Won ডিল হলে Onboarding ফলো-আপ</div>
+          <div class="wa-rule-desc">ক্লোজড Won ক্লায়েন্টের অনবোর্ডিং চেক-ইন কিউতে রাখবে</div>
+        </div>
+        <input type="checkbox" class="wa-rule-toggle" data-rule="won_onboarding" checked>
+      </div>
+
+      <div class="wa-msg" id="waStatusMsg"></div>
+    </div>
+
+    <!-- ডান কলাম: Follow-up Scheduler & Queue -->
+    <div class="wa-card">
+      <h4>২. ফলো-আপ শিডিউলার ও অ্যাকশন কিউ</h4>
+
+      <div class="wa-form-row">
+        <select id="waLeadSelect" class="wa-select"></select>
+        <select id="waDelaySelect" class="wa-select">
+          <option value="Today">আজই (Today)</option>
+          <option value="+1 Day">আগামীকাল (+1 Day)</option>
+          <option value="+3 Days">৩ দিন পর (+3 Days)</option>
+          <option value="+7 Days">৭ দিন পর (+7 Days)</option>
+        </select>
+      </div>
+
+      <div class="wa-form-row">
+        <input id="waActionNote" type="text" class="wa-input" placeholder="ফলো-আপ অ্যাকশন বা মেসেজ নোট লিখুন...">
+        <button type="button" class="wa-btn" id="waScheduleBtn">+ কিউতে দিন</button>
+      </div>
+
+      <div id="waQueueList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const RULES_KEY = "trtt_clientflow_wa_rules_v1";
+    const QUEUE_KEY = "trtt_clientflow_wa_queue_v1";
+
+    let rulesState = JSON.parse(localStorage.getItem(RULES_KEY) || '{"proposal_followup":true,"qualified_demo":true,"won_onboarding":true}');
+    let queueList = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+
+    function persistWa() {
+      localStorage.setItem(RULES_KEY, JSON.stringify(rulesState));
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(queueList.slice(0, 20)));
+    }
+
+    function fetchLeads() {
+      if (Array.isArray(window.leads) && window.leads.length) return window.leads;
+      const key = Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_leads_")) || "trtt_clientflow_leads_v5";
+      return JSON.parse(localStorage.getItem(key) || "[]");
+    }
+
+    function syncTaskToMainApp(title, dueLabel) {
+      const newTask = {
+        id: "T-WA-" + Date.now() + "-" + Math.floor(Math.random() * 99),
+        text: title,
+        date: dueLabel,
+        done: false
+      };
+      if (Array.isArray(window.tasks)) {
+        window.tasks.unshift(newTask);
+        if (typeof window.saveState === "function") window.saveState();
+        if (typeof window.renderAll === "function") window.renderAll();
+      } else {
+        const tKey = Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_tasks_")) || "trtt_clientflow_tasks_v5";
+        const arr = JSON.parse(localStorage.getItem(tKey) || "[]");
+        arr.unshift(newTask);
+        localStorage.setItem(tKey, JSON.stringify(arr));
+      }
+    }
+
+    function addQueueItem(leadName, company, whenLabel, actionText) {
+      const exists = queueList.some(q => q.leadName === leadName && q.actionText === actionText && !q.done);
+      if (exists) return false;
+      queueList.unshift({
+        id: "Q-" + Date.now() + "-" + Math.floor(Math.random() * 99),
+        leadName,
+        company,
+        whenLabel,
+        actionText,
+        done: false
+      });
+      persistWa();
+      return true;
+    }
+
+    window.renderWorkflowAutomation = function () {
+      document.querySelectorAll(".wa-rule-toggle").forEach(cb => {
+        cb.checked = Boolean(rulesState[cb.dataset.rule]);
+      });
+
+      const leads = fetchLeads();
+      const sel = document.getElementById("waLeadSelect");
+      const prev = sel.value;
+      sel.innerHTML = leads.length
+        ? leads.map(l => `<option value="${l.id}">${l.name} (${l.stage})</option>`).join("")
+        : `<option value="">No leads available</option>`;
+      if (prev && leads.some(l => l.id === prev)) sel.value = prev;
+
+      const listEl = document.getElementById("waQueueList");
+      listEl.innerHTML = queueList.length
+        ? queueList.map(item => `
+            <div class="wa-queue-item" style="${item.done ? "opacity:0.55;" : ""}">
+              <div>
+                <strong style="${item.done ? "text-decoration:line-through;" : ""}">${item.leadName}</strong>
+                <span style="color:#38BDF8;font-size:0.74rem;">(${item.whenLabel})</span>
+                <div style="color:#cbd5e1;font-size:0.76rem;margin-top:2px;">${item.actionText}</div>
+              </div>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="wa-btn ghost" style="padding:4px 8px;font-size:0.72rem;" onclick="window.toggleWaQueue('${item.id}')">${item.done ? "Undo" : "Done"}</button>
+                <button type="button" class="wa-btn ghost" style="padding:4px 8px;font-size:0.72rem;" onclick="window.removeWaQueue('${item.id}')">X</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="wa-queue-item" style="color:#94A3B8;">ফলো-আপ কিউ খালি আছে। রুল চালান বা নতুন ফলো-আপ যুক্ত করুন।</div>`;
+    };
+
+    window.toggleWaQueue = function (id) {
+      queueList = queueList.map(q => q.id === id ? { ...q, done: !q.done } : q);
+      persistWa();
+      window.renderWorkflowAutomation();
+    };
+
+    window.removeWaQueue = function (id) {
+      queueList = queueList.filter(q => q.id !== id);
+      persistWa();
+      window.renderWorkflowAutomation();
+    };
+
+    document.querySelectorAll(".wa-rule-toggle").forEach(cb => {
+      cb.addEventListener("change", () => {
+        rulesState[cb.dataset.rule] = cb.checked;
+        persistWa();
+      });
+    });
+
+    document.getElementById("waScheduleBtn").addEventListener("click", () => {
+      const leads = fetchLeads();
+      const lead = leads.find(l => l.id === document.getElementById("waLeadSelect").value) || leads[0];
+      const whenLabel = document.getElementById("waDelaySelect").value;
+      const note = document.getElementById("waActionNote").value.trim() || "Standard client follow-up check-in";
+      const msg = document.getElementById("waStatusMsg");
+
+      if (!lead) {
+        msg.textContent = "আগে অন্তত একটি লিড যুক্ত করুন।";
+        return;
+      }
+
+      addQueueItem(lead.name, lead.company, whenLabel, note);
+      syncTaskToMainApp("Follow-up [" + whenLabel + "]: " + lead.name + " — " + note, whenLabel);
+      document.getElementById("waActionNote").value = "";
+      msg.textContent = lead.name + "-এর ফলো-আপ (" + whenLabel + ") কিউ ও টাস্কে যুক্ত হয়েছে।";
+      window.renderWorkflowAutomation();
+    });
+
+    document.getElementById("waRunRulesBtn").addEventListener("click", () => {
+      const leads = fetchLeads();
+      let created = 0;
+
+      leads.forEach(l => {
+        if (rulesState.proposal_followup && l.stage === "Proposal") {
+          const act = "Follow up on sent Proposal (" + l.company + ")";
+          if (addQueueItem(l.name, l.company, "+1 Day", act)) {
+            syncTaskToMainApp(act + " — " + l.name, "+1 Day");
+            created++;
+          }
+        }
+        if (rulesState.qualified_demo && l.stage === "Qualified") {
+          const act = "Schedule demo/discovery call (" + l.company + ")";
+          if (addQueueItem(l.name, l.company, "Today", act)) {
+            syncTaskToMainApp(act + " — " + l.name, "Today");
+            created++;
+          }
+        }
+        if (rulesState.won_onboarding && l.stage === "Won") {
+          const act = "Client onboarding & retention check (" + l.company + ")";
+          if (addQueueItem(l.name, l.company, "Today", act)) {
+            syncTaskToMainApp(act + " — " + l.name, "Today");
+            created++;
+          }
+        }
+      });
+
+      document.getElementById("waStatusMsg").textContent =
+        created > 0
+          ? (created + "টি নতুন অটোমেটেড ফলো-আপ কিউ ও টাস্কে যুক্ত হয়েছে।")
+          : "সব সক্রিয় নিয়ম অনুযায়ী ফলো-আপগুলো ইতিমধ্যে কিউতে আছে।";
+      window.renderWorkflowAutomation();
+    });
+
+    window.renderWorkflowAutomation();
+  })();
+</script>
