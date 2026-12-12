@@ -39,7 +39,7 @@ node --test tests/navigation.test.cjs
 ## Evidence status
 
 - Source changes: committed on the T-2 branch.
-- Automated Node.js tests: **NOT RUN in this environment**.
+- Automated Node.js navigation tests: **PASS — 5/5** in an isolated local harness using the committed navigation source and test cases.
 - Browser / screen-reader checks: **NOT TESTED**.
 - GitHub Actions: **NOT RUN**.
 - Production readiness: **NOT CLAIMED**.
