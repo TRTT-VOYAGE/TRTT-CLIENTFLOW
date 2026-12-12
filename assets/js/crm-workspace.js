@@ -128,7 +128,7 @@
       if(!window.CLIENTFLOW_CRM_EXPORT){toast("CSV export is unavailable in this preview.");return;}
       const csv=window.CLIENTFLOW_CRM_EXPORT.toCSV(rows),blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),link=document.createElement("a");
       const date=new Date(),stamp=[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
-      link.href=url;link.download="trtt-clientflow-customers-"+stamp+".csv";link.hidden=true;document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+      link.href=url;link.download="trtt-clientflow-customers-"+stamp+".csv";link.hidden=true;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
       toast("Exported "+rows.length+" current preview record(s).");
     });
     byId("crm-cancel-add").addEventListener("click",()=>byId("crm-add-dialog").close());
