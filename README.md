@@ -21,7 +21,7 @@ A premium, mobile-first business command experience with a distinctive TRTT desi
 The initial Diamond Command dashboard shell is a dependency-free static front-end:
 - responsive navigation and nested product menu;
 - command overview with explicitly illustrative metrics;
-- local search across navigation destinations;
+- local search across navigation destinations, including matching nested destinations;\n- keyboard focus indicators, mobile drawer focus handling, and reduced-motion support;\n- zero-dependency navigation filter regression tests (`node --test tests/navigation.test.cjs`);
 - mobile sidebar and accessible controls;
 - design tokens separated from layout and components.
 
@@ -31,6 +31,6 @@ Open `index.html` in a modern browser. No build step, package installation, API 
 
 ## Truthful status
 
-This is an interactive front-end foundation, **not a production SaaS backend**. Authentication, authorization enforcement, persistent multi-user data, audit storage, billing, integrations, automated tests, and deployment are not implemented or verified yet.
+This is an interactive front-end foundation, **not a production SaaS backend**. Authentication, authorization enforcement, persistent multi-user data, audit storage, billing, integrations, backend/integration tests and deployment are not implemented or verified yet. The T-2 navigation unit test file is included but has not been run in this environment; browser and assistive-technology checks remain NOT TESTED.
 
 **Owner:** ABU TAHER — TRTT-VOYAGE
