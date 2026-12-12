@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="assets/css/components.css">
   <link rel="stylesheet" href="assets/css/command-center.css">
   <link rel="stylesheet" href="assets/css/trtt-universe.css">
+  <link rel="stylesheet" href="assets/css/preferences.css">
   <link rel="stylesheet" href="assets/css/command-palette.css">
   <link rel="stylesheet" href="assets/css/crm-workspace.css">
   <link rel="stylesheet" href="assets/css/crm-followups.css">
@@ -31,6 +32,7 @@
   <script src="assets/js/crm-workspace.js" defer></script>
   <script src="assets/js/crm-interactions.js" defer></script>
   <script src="assets/js/command-palette.js" defer></script>
+  <script src="assets/js/preferences.js" defer></script>
   <script src="assets/js/app.js" defer></script>
 </head>
 <body>
@@ -55,6 +57,7 @@
         <div class="top-actions">
           <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Filter navigation…" aria-label="Filter navigation"><kbd>⌘ /</kbd></label>
           <button class="palette-trigger" id="command-palette-trigger" type="button" aria-haspopup="dialog" aria-controls="command-palette"><span>⌕</span><span>Quick command</span><kbd>⌘ K</kbd></button>
+          <div class="preference-controls" aria-label="Display preferences"><label class="preference-field"><span>Language</span><select id="language-select" aria-label="Language"><option value="en">English</option><option value="bn">বাংলা</option><option value="it">Italiano</option></select></label><label class="preference-field"><span>Theme</span><select id="theme-select" aria-label="Theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label></div>
           <button class="icon-button" id="help-button" aria-label="Help">?</button>
           <button class="profile-button" id="profile-button" aria-label="Workspace profile">AT</button>
         </div>
