@@ -6,24 +6,26 @@ TRTT-CLIENTFLOW is developed and released as a standalone product. It is not a s
 
 ## Product direction
 
-A premium, mobile-first business command experience with a distinctive TRTT design language. CRM, ERP, and Smart Invoice may be presented as separate product workspaces under a shared ClientFlow experience, while preserving clear domain and data boundaries.
+A premium, mobile-first business command experience with a distinctive TRTT design language. CRM, ERP, and Smart Invoice are separate product workspaces under one coherent ClientFlow experience, with clear domain and data boundaries.
 
-## Independence rules
+## Independence and cost rules
 
 - This repository is the sole source of truth for ClientFlow.
 - No runtime imports, shared database, deployment coupling, or release dependency on `DR-DK-SAAS-NEW`.
-- No copied third-party source without provenance, license, security, and owner approval.
+- No copied third-party source without provenance, license, security, and Owner approval.
 - No paid service, external API, secret, or production integration without Owner approval.
-- UI sample figures are clearly labelled as illustrative until connected to verified business data.
+- No GitHub Actions workflow is required for the current static front-end.
+- Preview records are never represented as verified business data.
 
 ## Current implementation
 
-The initial Diamond Command dashboard shell is a dependency-free static front-end:
-- responsive navigation and nested product menu;
-- command overview with explicitly illustrative metrics;
-- local search across navigation destinations, including matching nested destinations;\n- keyboard focus indicators, mobile drawer focus handling, and reduced-motion support;\n- zero-dependency navigation filter regression tests (`node --test tests/navigation.test.cjs`);
-- mobile sidebar and accessible controls;
-- design tokens separated from layout and components.
+- Responsive Diamond Command navigation and nested product menu.
+- Live local clock and elapsed browser-session timer.
+- In-session activity stream that records actual navigation events in this browser tab.
+- Explicit connection and implementation status: local front-end active; server, authentication and live business data not connected.
+- Independent CRM customer workspace preview with search, status filtering and in-memory add-customer flow.
+- Keyboard navigation, focus-visible styling, mobile drawer handling and reduced-motion support.
+- Zero-dependency Node.js tests for navigation, CRM filtering and session utilities.
 
 ## Run locally
 
@@ -31,6 +33,6 @@ Open `index.html` in a modern browser. No build step, package installation, API 
 
 ## Truthful status
 
-This is an interactive front-end foundation, **not a production SaaS backend**. Authentication, authorization enforcement, persistent multi-user data, audit storage, billing, integrations, backend/integration tests and deployment are not implemented or verified yet. The T-2 navigation unit tests were run in an isolated local Node.js harness against the committed navigation source: 5/5 PASS. Browser and assistive-technology checks remain NOT TESTED.
+This is an interactive static front-end, **not a production SaaS backend**. The clock and activity feed are live only within the local browser session. CRM preview records are fictional and newly added records are not persisted. Authentication, authorization enforcement, tenant isolation, durable storage, audit persistence, billing, integrations, server-side business metrics, production deployment and monitoring are not implemented or verified.
 
 **Owner:** ABU TAHER — TRTT-VOYAGE
