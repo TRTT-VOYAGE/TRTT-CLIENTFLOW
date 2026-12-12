@@ -45,7 +45,7 @@
    if(!next){status.textContent="Please select a valid interaction type and enter a note (maximum 1,200 characters).";return;}
    events=next;form.elements.summary.value="";status.textContent="Session note added. It will disappear when this page session ends.";renderEvents();
   });
-  dialog.addEventListener("toggle",renderEvents);renderEvents();
+  renderEvents();
  }
  const originalRender=window.ClientFlowCRM&&window.ClientFlowCRM.render;
  if(typeof originalRender==="function")window.ClientFlowCRM.render=function(){const result=originalRender.apply(this,arguments);installProfileLog();return result;};
