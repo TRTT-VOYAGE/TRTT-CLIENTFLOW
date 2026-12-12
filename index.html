@@ -31,10 +31,10 @@
     </aside>
     <main class="main-area">
       <header class="topbar">
-        <button class="icon-button mobile-menu" id="mobile-menu" aria-label="Open navigation" aria-expanded="false">☰</button>
+        <button class="icon-button mobile-menu" id="mobile-menu" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
         <div class="breadcrumbs"><span>ClientFlow</span><b>/</b><strong id="page-crumb">Overview</strong></div>
         <div class="top-actions">
-          <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Search workspace…" aria-label="Search workspace"><kbd>⌘ K</kbd></label>
+          <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Search workspace…" aria-label="Search workspace" aria-keyshortcuts="Control+K Meta+K"><kbd>⌘ K</kbd></label>
           <button class="icon-button" id="help-button" aria-label="Help">?</button>
           <button class="profile-button" id="profile-button" aria-label="Workspace profile">AT</button>
         </div>
@@ -62,7 +62,7 @@
       </section>
     </main>
   </div>
-  <div class="mobile-scrim" id="mobile-scrim"></div>
+  <div class="mobile-scrim" id="mobile-scrim" aria-hidden="true"></div>
   <dialog class="action-dialog" id="action-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close">×</button><p class="eyebrow">QUICK ACTION</p><h2>Choose your next move</h2><p class="subheading">These are navigation shortcuts in the current front-end foundation.</p><div class="dialog-actions"><button value="crm" class="dialog-action">＋ Create customer <span>CRM →</span></button><button value="invoice" class="dialog-action">＋ Draft invoice <span>Invoice →</span></button><button value="tasks" class="dialog-action">＋ Add task <span>Command →</span></button></div></form></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
