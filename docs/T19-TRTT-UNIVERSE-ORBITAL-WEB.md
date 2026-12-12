@@ -21,7 +21,7 @@ The Owner's PR #18 comment is the design authority: Big Bang, Abu Taher's crowne
 This is still a static front-end with fictional/session-only CRM preview data. ACTIVE means the local preview workspace exists, not production SaaS readiness. Invoice remains planned. Distant stars do not claim ChatGPT, Meta or GitHub integration. TRTT-CLIENTFLOW remains independent of DR-DK-SAAS-NEW.
 
 ## Validation
-- Graph helper tests: `node --test tests/universe-graph.test.cjs` (7 focused tests).
-- JavaScript syntax: `node --check assets/js/universe-graph.js` and `node --check assets/js/trtt-universe.js`.
-- Browser rendering, real mobile/touch behaviour, screen-reader testing and measured performance: NOT TESTED unless separately evidenced.
+- Graph helper test suite (7 tests): NOT RUN; the execution environment could not clone the repository because network DNS was unavailable.
+- JavaScript syntax checks: NOT RUN for the same environment limitation.
+- Browser rendering, real mobile/touch behaviour, screen-reader testing and measured performance: NOT TESTED.
 - GitHub Actions: NOT RUN. Deployment: NOT PERFORMED.
