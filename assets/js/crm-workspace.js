@@ -115,6 +115,7 @@
         </section>
         <div class="section-head"><div><h2>All relationships</h2><p id="crm-row-count">0 records</p></div><span class="section-meta">CRM · DIRECTORY</span></div>
         <div class="crm-table-wrap"><table class="crm-table"><thead><tr><th>Customer</th><th>Primary contact</th><th>Email</th><th>Status</th><th>Owner</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="crm-customer-rows"></tbody></table><div id="crm-empty" class="crm-empty" hidden>No customers match this search. Try another term or status.</div></div>
+        <div id="crm-followups-root"></div>
       </div>
       <dialog class="crm-dialog" id="crm-add-dialog"><form id="crm-add-form" class="crm-form"><h3>Add a customer</h3><p>Creates a temporary preview record only; nothing is sent to a server.</p><label>Customer or organization name<input name="name" required maxlength="80" autocomplete="organization"></label><label>Primary contact<input name="contact" required maxlength="80" autocomplete="name"></label><label>Email address<input name="email" type="email" required maxlength="120" autocomplete="email"></label><label>Phone (optional)<input name="phone" type="tel" maxlength="32" autocomplete="tel"></label><label>Relationship status<select name="status"><option>Lead</option><option>Active</option><option>Inactive</option></select></label><div class="crm-form-actions"><button type="button" class="crm-secondary" id="crm-cancel-add">Cancel</button><button type="submit" class="crm-primary">Add preview record</button></div></form></dialog>
       <dialog class="crm-dialog" id="crm-task-dialog"><form id="crm-task-form" class="crm-form"><h3>Create a follow-up</h3><p>Assign a next action to a sample customer. This task stays in this browser session only.</p><label>Customer<select name="customerId" required id="crm-task-customer"></select></label><label>Follow-up title<input name="title" required maxlength="100" placeholder="e.g. Confirm the proposal"></label><label>Owner<input name="owner" required maxlength="60" value="Unassigned"></label><label>Due date<input name="dueDate" type="date" required></label><div class="crm-form-actions"><button type="button" class="crm-secondary" id="crm-cancel-task">Cancel</button><button type="submit" class="crm-primary">Create preview task</button></div></form></dialog>
@@ -156,6 +157,8 @@
     });
     byId("crm-customer-rows").addEventListener("click",e=>{const button=e.target.closest("[data-customer-id]");if(button)showDetail(button.dataset.customerId);});
     ["crm-close-detail","crm-detail-done"].forEach(id=>byId(id).addEventListener("click",()=>byId("crm-detail-dialog").close()));
+    renderRows();
+    if(window.ClientFlowFollowups)window.ClientFlowFollowups.mount(byId("crm-followups-root"),customers);
     renderRows();renderTasks();
   }
   window.ClientFlowCRM={render};
