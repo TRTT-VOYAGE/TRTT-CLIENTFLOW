@@ -26,9 +26,6 @@
 - Browser, mobile-device and assistive-technology checks: **NOT TESTED**.
 - GitHub Actions: **NOT RUN**.
 - Deployment: **NOT PERFORMED**.
-- Browser, mobile-device and assistive-technology checks: NOT TESTED unless separately evidenced.
-- GitHub Actions: NOT RUN.
-- Deployment: NOT PERFORMED.
 
 ## Acceptance checklist
 - [x] Follow-up queue is visible inside CRM.
