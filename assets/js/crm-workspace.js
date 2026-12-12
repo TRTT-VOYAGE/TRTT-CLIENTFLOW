@@ -119,20 +119,30 @@
     try{incoming=persistence.normalizeSnapshot(JSON.parse(await file.text()));}
     catch{toast("The selected file is not valid JSON.");return;}
     if(!incoming){toast("Backup rejected: schema or record validation failed.");return;}
-    const customerIds=new Set(customers.map(item=>item.id)),taskIds=new Set(tasks.map(item=>item.id));
+    const nextCustomers=customers.slice(),nextTasks=tasks.slice(),nextTimeline=Object.create(null),nextAudit=audit.slice();
+    Object.entries(sampleTimeline).forEach(([id,entries])=>{nextTimeline[id]=entries.map(entry=>entry.slice());});
+    const customerIds=new Set(nextCustomers.map(item=>item.id)),taskIds=new Set(nextTasks.map(item=>item.id));
     let addedCustomers=0,addedTasks=0;
-    incoming.customers.forEach(item=>{if(!customerIds.has(item.id)){customers.push(item);customerIds.add(item.id);addedCustomers++;}});
-    incoming.tasks.forEach(item=>{if(!taskIds.has(item.id)&&(!item.customerId||customerIds.has(item.customerId))){tasks.push(item);taskIds.add(item.id);addedTasks++;}});
+    incoming.customers.forEach(item=>{if(!customerIds.has(item.id)){nextCustomers.push(item);customerIds.add(item.id);addedCustomers++;}});
+    incoming.tasks.forEach(item=>{if(!taskIds.has(item.id)&&(!item.customerId||customerIds.has(item.customerId))){nextTasks.push(item);taskIds.add(item.id);addedTasks++;}});
     Object.entries(incoming.timeline).forEach(([customerId,entries])=>{
       if(!customerIds.has(customerId))return;
-      const current=sampleTimeline[customerId]||[];
-      const seen=new Set(current.map(entry=>JSON.stringify(entry)));
-      sampleTimeline[customerId]=[...current,...entries.filter(entry=>!seen.has(JSON.stringify(entry)))].slice(0,100);
+      const current=nextTimeline[customerId]||[],seen=new Set(current.map(entry=>JSON.stringify(entry)));
+      nextTimeline[customerId]=[...current,...entries.filter(entry=>!seen.has(JSON.stringify(entry)))].slice(0,100);
     });
-    const auditIds=new Set(audit.map(item=>item.id));
-    incoming.audit.forEach(item=>{if(!auditIds.has(item.id)){audit.push(item);auditIds.add(item.id);}});
-    audit=audit.slice(-500);
-    persistWorkspace("import","workspace","merge");
+    const auditIds=new Set(nextAudit.map(item=>item.id));
+    incoming.audit.forEach(item=>{if(!auditIds.has(item.id)){nextAudit.push(item);auditIds.add(item.id);}});
+    const candidate=persistence.normalizeSnapshot({
+      schemaVersion:persistence.VERSION,customers:nextCustomers,tasks:nextTasks,timeline:nextTimeline,audit:nextAudit.slice(-500)
+    });
+    if(!candidate){toast("Backup merge exceeds workspace limits or contains invalid records. No changes were applied.");return;}
+    const previous={customers,tasks,timeline:sampleTimeline,audit,hasSavedState};
+    customers=candidate.customers;tasks=candidate.tasks;sampleTimeline=candidate.timeline;audit=candidate.audit;
+    if(!persistWorkspace("import","workspace","merge")){
+      customers=previous.customers;tasks=previous.tasks;sampleTimeline=previous.timeline;audit=previous.audit;hasSavedState=previous.hasSavedState;
+      toast("Backup could not be saved. Existing workspace data was preserved.");
+      return;
+    }
     renderRows();renderTasks();
     toast("Backup merged: "+addedCustomers+" customers and "+addedTasks+" follow-ups added. Existing IDs were preserved.");
   }
@@ -246,7 +256,7 @@
         if(field)field.focus();
         return;
       }
-      const id="CF-"+String(1001+customers.length).padStart(4,"0");
+      let serial=1001,id;do{id="CF-"+String(serial++).padStart(4,"0");}while(customers.some(item=>item.id===id));
       customers.unshift({id,name,contact,email,phone:phone||"Not provided",type:"Company",status:String(values.get("status")),owner:"Unassigned",updated:"Just now",communicationPreferences:window.CLIENTFLOW_CRM_CONSENT.createDefaults()});
       sampleTimeline[id]=[["Customer created","A customer record was added in this browser-local workspace."]];
       persistWorkspace("create","customer",id);
@@ -276,7 +286,7 @@
       const taskId="CF-T-"+String(Date.now());
       tasks.unshift({id:taskId,customerId:String(values.get("customerId")),title,owner,dueAt:new Date(dueDate+"T23:59:59").toISOString(),status:"Open"});
       persistWorkspace("create","follow-up",taskId);
-      e.currentTarget.reset();byId("crm-task-dialog").close();renderTasks();toast("Preview follow-up created in this session.");
+      e.currentTarget.reset();byId("crm-task-dialog").close();renderTasks();toast("Follow-up saved in this browser.");
     });
     byId("crm-task-filter").addEventListener("change",e=>{taskFilter=e.target.value;renderTasks();});
     byId("crm-task-list").addEventListener("click",e=>{
