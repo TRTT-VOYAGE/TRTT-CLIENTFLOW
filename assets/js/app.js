@@ -9,7 +9,13 @@
     activeRoute=id;
     document.querySelectorAll(".nav-link,.nav-child").forEach(el=>{el.classList.toggle("active",el.dataset.route===id);if(el.dataset.route===id)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")});
     $("#page-crumb").textContent=route.label;
-    if(id!=="overview")notify(route.label+" workspace is part of the next implementation slice.");
+    const crmView=$("#crm-workspace-view");
+    if(crmView){
+      const inCrm=id==="crm";
+      Array.from($("#page-content").children).forEach(child=>{child.hidden=inCrm?child!==crmView:child===crmView;});
+      if(inCrm&&window.ClientFlowCRM)window.ClientFlowCRM.render();
+    }
+    if(id!=="overview"&&id!=="crm")notify(route.label+" workspace is part of a later implementation slice.");
     sidebar.classList.remove("open");scrim.classList.remove("show");scrim.setAttribute("aria-hidden","true");$("#mobile-menu").setAttribute("aria-expanded","false");
     $("#page-content").focus();
   }
