@@ -10,12 +10,14 @@
   <link rel="stylesheet" href="assets/css/layout.css">
   <link rel="stylesheet" href="assets/css/components.css">
   <link rel="stylesheet" href="assets/css/command-center.css">
+  <link rel="stylesheet" href="assets/css/command-palette.css">
   <link rel="stylesheet" href="assets/css/crm-workspace.css">
   <script src="assets/js/navigation.js" defer></script>
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/live-session.js" defer></script>
   <script src="assets/js/dashboard.js" defer></script>
   <script src="assets/js/crm-workspace.js" defer></script>
+  <script src="assets/js/command-palette.js" defer></script>
   <script src="assets/js/app.js" defer></script>
 </head>
 <body>
@@ -38,7 +40,8 @@
         <button class="icon-button mobile-menu" id="mobile-menu" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
         <div class="breadcrumbs"><span>ClientFlow</span><b>/</b><strong id="page-crumb">Command Center</strong></div>
         <div class="top-actions">
-          <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Find a workspace…" aria-label="Search workspace" aria-keyshortcuts="Control+K Meta+K"><kbd>⌘ K</kbd></label>
+          <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Filter navigation…" aria-label="Filter navigation"><kbd>⌘ /</kbd></label>
+          <button class="palette-trigger" id="command-palette-trigger" type="button" aria-haspopup="dialog" aria-controls="command-palette"><span>⌕</span><span>Quick command</span><kbd>⌘ K</kbd></button>
           <button class="icon-button" id="help-button" aria-label="Help">?</button>
           <button class="profile-button" id="profile-button" aria-label="Workspace profile">AT</button>
         </div>
@@ -50,7 +53,12 @@
     </main>
   </div>
   <div class="mobile-scrim" id="mobile-scrim" aria-hidden="true"></div>
-  <dialog class="action-dialog" id="action-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close">×</button><p class="eyebrow">COMMAND SHORTCUTS</p><h2>Choose your next move</h2><p class="subheading">Open a product workspace. Data connections are not configured.</p><div class="dialog-actions"><button value="crm" class="dialog-action">Open ClientFlow CRM <span>CRM →</span></button><button value="invoice" class="dialog-action">Open Smart Invoice <span>INVOICE →</span></button><button value="erp" class="dialog-action">Open Enterprise ERP <span>ERP →</span></button></div></form></dialog>
+  <dialog class="command-palette" id="command-palette" aria-labelledby="palette-title">
+    <div class="palette-head"><div><p class="eyebrow">TRTT DIAMOND COMMAND</p><h2 id="palette-title">Where would you like to go?</h2></div><button class="palette-close" id="palette-close" type="button" aria-label="Close command palette">×</button></div>
+    <label class="palette-search"><span>⌕</span><input id="palette-query" type="search" placeholder="Search workspaces and actions…" autocomplete="off" aria-label="Search commands" aria-controls="palette-results" aria-expanded="true"></label>
+    <div class="palette-results-wrap"><p class="palette-section-label">SUGGESTED COMMANDS</p><div id="palette-results" class="palette-results" role="listbox" aria-label="Available commands"></div><p class="palette-empty" id="palette-empty" hidden>No matching commands. Try another word.</p></div>
+    <footer class="palette-footer"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>↵</kbd> Open</span><span><kbd>esc</kbd> Close</span></footer>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
