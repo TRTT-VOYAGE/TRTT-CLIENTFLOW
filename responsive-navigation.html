@@ -1,0 +1,253 @@
+<!-- =========================================================================
+     TRTT CLIENTFLOW DIAMOND EDITION — RESPONSIVE NAVIGATION MODULE
+     (Premium Desktop Top Bar + Mobile Bottom Nav & Quick Drawer)
+     Theme: #11152D | Gold (#FFD700) | Cyan (#38BDF8) | Pink (#F472B6)
+     ========================================================================= -->
+<style>
+  .rn-shell {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-top: 3px solid #FFD700;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-top: 16px;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  .rn-desktop-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .rn-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .rn-brand-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #FFD700;
+  }
+  .rn-brand-sub {
+    font-size: 0.72rem;
+    color: #94A3B8;
+  }
+
+  .rn-nav-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .rn-pill {
+    background: #11152D;
+    color: #cbd5e1;
+    border: 1px solid #2C366B;
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  .rn-pill:hover { border-color: #38BDF8; color: #38BDF8; }
+  .rn-pill.active {
+    background: #FFD700;
+    color: #11152D;
+    border-color: #FFD700;
+    font-weight: 800;
+  }
+  .rn-pill.cta {
+    background: rgba(56, 189, 248, 0.16);
+    color: #38BDF8;
+    border-color: #38BDF8;
+  }
+
+  .rn-mobile-toggle {
+    display: none;
+    background: #11152D;
+    color: #FFD700;
+    border: 1px solid #FFD700;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .rn-mobile-drawer {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #2C366B;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .rn-mobile-drawer.open { display: grid; }
+
+  .rn-bottom-bar {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 990;
+    background: rgba(17, 21, 45, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid #2C366B;
+    padding: 6px 8px;
+    justify-content: space-around;
+    align-items: center;
+    gap: 4px;
+  }
+  .rn-b-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #94A3B8;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 6px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .rn-b-btn.active {
+    background: rgba(255, 215, 0, 0.14);
+    color: #FFD700;
+  }
+
+  @media (max-width: 768px) {
+    body { padding-bottom: 64px; }
+    .rn-nav-pills.desktop-only { display: none; }
+    .rn-mobile-toggle { display: inline-flex; align-items: center; gap: 6px; }
+    .rn-bottom-bar { display: flex; }
+  }
+</style>
+
+<div class="rn-shell" id="responsiveNavigationModule">
+  <div class="rn-desktop-bar">
+    <div class="rn-brand">
+      <div>
+        <div class="rn-brand-title">🧭 RESPONSIVE NAVIGATION BAR</div>
+        <div class="rn-brand-sub" id="rnViewportInfo">Desktop &amp; Mobile Adaptive Shell · Local UI Routing</div>
+      </div>
+    </div>
+
+    <div class="rn-nav-pills desktop-only">
+      <button type="button" class="rn-pill active" data-rnview="dashView">Dashboard</button>
+      <button type="button" class="rn-pill" data-rnview="crmView">Customer 360</button>
+      <button type="button" class="rn-pill" data-rnview="pipeView">Pipeline</button>
+      <button type="button" class="rn-pill" data-rnview="taskView">Tasks &amp; Cal</button>
+      <button type="button" class="rn-pill" data-rnview="portalView">Portal</button>
+      <button type="button" class="rn-pill cta" id="rnJumpSearchBtn">Search (Ctrl+K)</button>
+    </div>
+
+    <button type="button" class="rn-mobile-toggle" id="rnDrawerToggleBtn">☰ মেনু</button>
+  </div>
+
+  <div class="rn-mobile-drawer" id="rnMobileDrawer">
+    <button type="button" class="rn-pill active" data-rnview="dashView">Dashboard</button>
+    <button type="button" class="rn-pill" data-rnview="crmView">Customer 360</button>
+    <button type="button" class="rn-pill" data-rnview="pipeView">Pipeline</button>
+    <button type="button" class="rn-pill" data-rnview="taskView">Tasks &amp; Cal</button>
+    <button type="button" class="rn-pill" data-rnview="portalView">Portal</button>
+    <button type="button" class="rn-pill cta" id="rnMobileSearchBtn">Global Search</button>
+  </div>
+</div>
+
+<!-- Mobile Thumb-Friendly Bottom Bar -->
+<nav class="rn-bottom-bar" id="rnMobileBottomBar" aria-label="Mobile Navigation">
+  <button type="button" class="rn-b-btn active" data-rnview="dashView">
+    <span>💎</span>
+    <span>Home</span>
+  </button>
+  <button type="button" class="rn-b-btn" data-rnview="crmView">
+    <span>👤</span>
+    <span>360°</span>
+  </button>
+  <button type="button" class="rn-b-btn" data-rnview="pipeView">
+    <span>📊</span>
+    <span>Deals</span>
+  </button>
+  <button type="button" class="rn-b-btn" data-rnview="taskView">
+    <span>📅</span>
+    <span>Tasks</span>
+  </button>
+  <button type="button" class="rn-b-btn" id="rnBottomSearchBtn">
+    <span>🔎</span>
+    <span>Search</span>
+  </button>
+</nav>
+
+<script>
+  (function () {
+    let currentNavView = "dashView";
+
+    function syncActiveButtons(viewId) {
+      currentNavView = viewId;
+      document.querySelectorAll("[data-rnview]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.rnview === viewId);
+      });
+    }
+
+    function navigateToClientflowView(viewId) {
+      if (typeof window.switchView === "function") {
+        window.switchView(viewId);
+      } else {
+        ["dashView", "crmView", "pipeView", "taskView", "portalView"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.display = (id === viewId) ? "" : "none";
+        });
+      }
+      syncActiveButtons(viewId);
+      document.getElementById("rnMobileDrawer")?.classList.remove("open");
+    }
+
+    function focusSearchBar() {
+      const gsInp = document.getElementById("gsQueryInput");
+      if (gsInp) {
+        gsInp.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => gsInp.focus(), 180);
+      } else if (typeof window.openCmd === "function") {
+        window.openCmd();
+      }
+    }
+
+    function updateViewportHint() {
+      const info = document.getElementById("rnViewportInfo");
+      if (!info) return;
+      const isMobile = window.innerWidth <= 768;
+      info.textContent = isMobile
+        ? "Mobile Mode Active · Bottom Bar & Quick Drawer Ready"
+        : "Desktop Mode Active · Full Command Pills Ready";
+    }
+
+    document.querySelectorAll("[data-rnview]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        navigateToClientflowView(btn.dataset.rnview);
+      });
+    });
+
+    document.getElementById("rnDrawerToggleBtn")?.addEventListener("click", () => {
+      document.getElementById("rnMobileDrawer")?.classList.toggle("open");
+    });
+
+    document.getElementById("rnJumpSearchBtn")?.addEventListener("click", focusSearchBar);
+    document.getElementById("rnMobileSearchBtn")?.addEventListener("click", () => {
+      document.getElementById("rnMobileDrawer")?.classList.remove("open");
+      focusSearchBar();
+    });
+    document.getElementById("rnBottomSearchBtn")?.addEventListener("click", focusSearchBar);
+
+    window.addEventListener("resize", updateViewportHint);
+    updateViewportHint();
+    syncActiveButtons(currentNavView);
+  })();
+</script>
