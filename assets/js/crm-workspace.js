@@ -7,8 +7,29 @@
     {id:"CF-1005",name:"Sundial Learning",contact:"Tania Sultana",email:"tania@example.test",phone:"+880 1700-000-105",type:"Organization",status:"Lead",owner:"A. Taher",updated:"3 days ago"},
     {id:"CF-1006",name:"Orchid Works",contact:"Samiul Haque",email:"samiul@example.test",phone:"+880 1700-000-106",type:"Company",status:"Active",owner:"Sales Team",updated:"4 days ago"}
   ];
+  const sampleTimeline = {
+    "CF-1001":[["Customer review","Relationship details reviewed by Sales Team."],["Follow-up planned","A sample check-in was added to the local preview."]],
+    "CF-1002":[["New lead captured","A fictional enquiry entered the sample directory."],["Discovery planned","A sample discovery conversation is due."]],
+    "CF-1003":[["Account check-in","A sample account review was recorded."]],
+    "CF-1004":[["Relationship paused","Sample account marked inactive for preview purposes."]],
+    "CF-1005":[["New enquiry","A fictional learning-services enquiry was added."]],
+    "CF-1006":[["Service review","A sample service review was recorded."]]
+  };
   let customers = seed.map(item=>({...item}));
-  let query = "", status = "All";
+  let tasks = [];
+  let query = "", status = "All", taskFilter = "All";
+  const ops = window.CLIENTFLOW_CRM_OPERATIONS;
+  const localDay = (offset,hour=16) => {const d=new Date();d.setHours(hour,0,0,0);d.setDate(d.getDate()+offset);return d.toISOString();};
+  function seedTasks(){
+    if(tasks.length)return;
+    tasks = [
+      {id:"CF-T-001",customerId:"CF-1001",title:"Confirm revised quotation",owner:"Sales Team",dueAt:localDay(-1),status:"Open"},
+      {id:"CF-T-002",customerId:"CF-1002",title:"Schedule discovery call",owner:"A. Taher",dueAt:localDay(0,20),status:"Open"},
+      {id:"CF-T-003",customerId:"CF-1003",title:"Send account review summary",owner:"A. Taher",dueAt:localDay(1),status:"In Progress"},
+      {id:"CF-T-004",customerId:"CF-1005",title:"Share onboarding information",owner:"Sales Team",dueAt:localDay(2),status:"Open"},
+      {id:"CF-T-005",customerId:"CF-1006",title:"Close service review notes",owner:"Sales Team",dueAt:localDay(-2),status:"Done"}
+    ];
+  }
   window.CLIENTFLOW_CRM_FILTER = function(records, searchTerm, statusFilter) {
     const q=String(searchTerm||"").trim().toLowerCase();
     const state=String(statusFilter||"All");
@@ -34,6 +55,14 @@
     byId("crm-leads").textContent=String(customers.filter(c=>c.status==="Lead").length);
     byId("crm-inactive").textContent=String(customers.filter(c=>c.status==="Inactive").length);
   }
+  function showTimeline(customerId){
+    const root=byId("crm-detail-timeline");root.replaceChildren();
+    (sampleTimeline[customerId]||[]).forEach((entry,index)=>{
+      const item=el("li","crm-timeline-item"), marker=el("span","crm-timeline-marker"), copy=el("div","crm-timeline-copy");
+      copy.append(el("strong","",entry[0]),el("p","",entry[1]),el("small","",index===0?"Sample interaction · recent":"Sample interaction · earlier"));
+      item.append(marker,copy);root.append(item);
+    });
+  }
   function showDetail(id){
     const c=customers.find(item=>item.id===id);if(!c)return;
     byId("crm-detail-title").textContent=c.name;
@@ -44,23 +73,53 @@
     byId("crm-detail-status").textContent=c.status;
     byId("crm-detail-owner").textContent=c.owner;
     byId("crm-detail-updated").textContent=c.updated;
+    showTimeline(id);
     byId("crm-detail-dialog").showModal();
   }
   function toast(message){const node=byId("toast");if(!node)return;node.textContent=message;node.classList.add("show");}
+  function formatDue(value){const date=new Date(value);return Number.isNaN(date.getTime())?"Invalid due date":new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}).format(date);}
+  function renderTasks(){
+    const root=byId("crm-task-list"),now=Date.now(),rows=ops.filter(tasks,taskFilter,now),counts=ops.summary(tasks,now);
+    root.replaceChildren();
+    byId("crm-task-count").textContent=counts.total+" tasks";
+    byId("crm-task-overdue").textContent=String(counts.Overdue);
+    byId("crm-task-open").textContent=String(counts.Open);
+    byId("crm-task-progress").textContent=String(counts["In Progress"]);
+    byId("crm-task-done").textContent=String(counts.Done);
+    rows.forEach(task=>{
+      const customer=customers.find(c=>c.id===task.customerId),state=ops.state(task,now),item=el("article","crm-task-row");
+      const copy=el("div","crm-task-copy"),heading=el("div","crm-task-heading");
+      heading.append(el("strong","",task.title),el("span","crm-task-state "+state.toLowerCase().replace(/\s+/g,"-"),state));
+      copy.append(heading,el("p","",((customer&&customer.name)||"Unknown customer")+" · "+task.owner),el("small","", "Due "+formatDue(task.dueAt)));
+      const actions=el("div","crm-task-actions");
+      if(task.status==="Open"){const start=el("button","crm-task-action","Start");start.type="button";start.dataset.taskAction="start";start.dataset.taskId=task.id;actions.append(start);}
+      if(ops.canComplete(task)){const done=el("button","crm-task-action primary","Complete");done.type="button";done.dataset.taskAction="done";done.dataset.taskId=task.id;actions.append(done);const cancel=el("button","crm-task-action","Cancel");cancel.type="button";cancel.dataset.taskAction="cancel";cancel.dataset.taskId=task.id;actions.append(cancel);}
+      item.append(copy,actions);root.append(item);
+    });
+    byId("crm-task-empty").hidden=rows.length!==0;
+  }
   function render(){
     const root=byId("crm-workspace-view");if(!root)return;
+    seedTasks();
     root.innerHTML=`
       <div class="crm-workspace">
         <div class="page-heading"><div><p class="eyebrow">CUSTOMER RELATIONSHIP MANAGEMENT</p><h1>ClientFlow <span>CRM.</span></h1><p class="subheading">A focused view of relationships, ownership and next actions.</p></div><span class="preview-pill"><i></i> LOCAL PREVIEW DATA</span></div>
         <div class="crm-demo-note"><span>◇</span><div><strong>Preview workspace only.</strong> Records below are fictional sample data. Changes remain in this browser session and are not saved to a server or database.</div></div>
         <div class="crm-toolbar"><div class="crm-toolbar-copy"><h2>Customer directory</h2><p>Find the relationship, understand its status, and see who owns the next step.</p></div><div class="crm-actions"><label class="sr-only" for="crm-search">Search customers</label><input id="crm-search" class="crm-search" type="search" placeholder="Search name, contact or ID…"><label class="sr-only" for="crm-status">Filter by status</label><select id="crm-status" class="crm-filter"><option>All</option><option>Active</option><option>Lead</option><option>Inactive</option></select><button id="crm-add" class="crm-primary" type="button">＋ Add customer</button></div></div>
         <div class="crm-summary"><div class="crm-stat"><span>Total records</span><strong id="crm-total">0</strong></div><div class="crm-stat"><span>Active customers</span><strong id="crm-active">0</strong></div><div class="crm-stat"><span>Qualified leads</span><strong id="crm-leads">0</strong></div><div class="crm-stat"><span>Inactive</span><strong id="crm-inactive">0</strong></div></div>
+        <section class="crm-followup">
+          <div class="crm-followup-head"><div><p class="eyebrow">RELATIONSHIP OPERATIONS</p><h2>Follow-up desk</h2><p>Keep the next customer action visible and owned.</p></div><div class="crm-followup-tools"><span id="crm-task-count">0 tasks</span><button id="crm-add-task" class="crm-primary" type="button">＋ New follow-up</button></div></div>
+          <div class="crm-task-metrics"><div><span>Overdue</span><strong id="crm-task-overdue">0</strong></div><div><span>Open</span><strong id="crm-task-open">0</strong></div><div><span>In progress</span><strong id="crm-task-progress">0</strong></div><div><span>Done</span><strong id="crm-task-done">0</strong></div></div>
+          <div class="crm-task-toolbar"><label class="sr-only" for="crm-task-filter">Filter follow-up tasks</label><select id="crm-task-filter" class="crm-filter"><option>All</option><option>Overdue</option><option>Open</option><option>In Progress</option><option>Done</option><option>Cancelled</option></select><span class="crm-local-note">LOCAL PREVIEW · NOT A SERVER TASK QUEUE</span></div>
+          <div id="crm-task-list" class="crm-task-list"></div><div id="crm-task-empty" class="crm-empty" hidden>No follow-up tasks match this filter.</div>
+        </section>
         <div class="section-head"><div><h2>All relationships</h2><p id="crm-row-count">0 records</p></div><span class="section-meta">CRM · DIRECTORY</span></div>
         <div class="crm-table-wrap"><table class="crm-table"><thead><tr><th>Customer</th><th>Primary contact</th><th>Email</th><th>Status</th><th>Owner</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="crm-customer-rows"></tbody></table><div id="crm-empty" class="crm-empty" hidden>No customers match this search. Try another term or status.</div></div>
         <div id="crm-followups-root"></div>
       </div>
       <dialog class="crm-dialog" id="crm-add-dialog"><form id="crm-add-form" class="crm-form"><h3>Add a customer</h3><p>Creates a temporary preview record only; nothing is sent to a server.</p><label>Customer or organization name<input name="name" required maxlength="80" autocomplete="organization"></label><label>Primary contact<input name="contact" required maxlength="80" autocomplete="name"></label><label>Email address<input name="email" type="email" required maxlength="120" autocomplete="email"></label><label>Phone (optional)<input name="phone" type="tel" maxlength="32" autocomplete="tel"></label><label>Relationship status<select name="status"><option>Lead</option><option>Active</option><option>Inactive</option></select></label><div class="crm-form-actions"><button type="button" class="crm-secondary" id="crm-cancel-add">Cancel</button><button type="submit" class="crm-primary">Add preview record</button></div></form></dialog>
-      <dialog class="crm-dialog" id="crm-detail-dialog"><button type="button" class="dialog-close" id="crm-close-detail" aria-label="Close customer details">×</button><p class="eyebrow">CUSTOMER PROFILE</p><h3 id="crm-detail-title">Customer</h3><p id="crm-detail-id"></p><div class="crm-detail-grid"><div class="crm-detail-item"><small>Primary contact</small><strong id="crm-detail-contact"></strong></div><div class="crm-detail-item"><small>Email</small><strong id="crm-detail-email"></strong></div><div class="crm-detail-item"><small>Phone</small><strong id="crm-detail-phone"></strong></div><div class="crm-detail-item"><small>Status</small><strong id="crm-detail-status"></strong></div><div class="crm-detail-item"><small>Record owner</small><strong id="crm-detail-owner"></strong></div><div class="crm-detail-item"><small>Last updated</small><strong id="crm-detail-updated"></strong></div></div><button type="button" class="crm-secondary" id="crm-detail-done">Close profile</button></dialog>`;
+      <dialog class="crm-dialog" id="crm-task-dialog"><form id="crm-task-form" class="crm-form"><h3>Create a follow-up</h3><p>Assign a next action to a sample customer. This task stays in this browser session only.</p><label>Customer<select name="customerId" required id="crm-task-customer"></select></label><label>Follow-up title<input name="title" required maxlength="100" placeholder="e.g. Confirm the proposal"></label><label>Owner<input name="owner" required maxlength="60" value="Unassigned"></label><label>Due date<input name="dueDate" type="date" required></label><div class="crm-form-actions"><button type="button" class="crm-secondary" id="crm-cancel-task">Cancel</button><button type="submit" class="crm-primary">Create preview task</button></div></form></dialog>
+      <dialog class="crm-dialog" id="crm-detail-dialog"><button type="button" class="dialog-close" id="crm-close-detail" aria-label="Close customer details">×</button><p class="eyebrow">CUSTOMER PROFILE</p><h3 id="crm-detail-title">Customer</h3><p id="crm-detail-id"></p><div class="crm-detail-grid"><div class="crm-detail-item"><small>Primary contact</small><strong id="crm-detail-contact"></strong></div><div class="crm-detail-item"><small>Email</small><strong id="crm-detail-email"></strong></div><div class="crm-detail-item"><small>Phone</small><strong id="crm-detail-phone"></strong></div><div class="crm-detail-item"><small>Status</small><strong id="crm-detail-status"></strong></div><div class="crm-detail-item"><small>Record owner</small><strong id="crm-detail-owner"></strong></div><div class="crm-detail-item"><small>Last updated</small><strong id="crm-detail-updated"></strong></div></div><section class="crm-profile-timeline"><p class="eyebrow">RELATIONSHIP HISTORY</p><h4>Interaction timeline</h4><p class="crm-local-note">Illustrative sample events · not an audit log</p><ol id="crm-detail-timeline" class="crm-timeline"></ol></section><button type="button" class="crm-secondary" id="crm-detail-done">Close profile</button></dialog>`;
     byId("crm-search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderRows();});
     byId("crm-status").addEventListener("change",e=>{status=e.target.value;renderRows();});
     byId("crm-add").addEventListener("click",()=>byId("crm-add-dialog").showModal());
@@ -71,12 +130,36 @@
       if(!name||!contact||!email){return;}
       const id="CF-"+String(1001+customers.length).padStart(4,"0");
       customers.unshift({id,name,contact,email,phone:String(values.get("phone")||"").trim()||"Not provided",type:"Company",status:String(values.get("status")),owner:"Unassigned",updated:"Just now"});
+      sampleTimeline[id]=[["Customer created","A preview customer was added in this browser session."]];
       form.reset();byId("crm-add-dialog").close();query="";status="All";byId("crm-search").value="";byId("crm-status").value="All";renderRows();toast("Preview customer added in this session.");
+    });
+    byId("crm-add-task").addEventListener("click",()=>{
+      const select=byId("crm-task-customer");select.replaceChildren();
+      customers.forEach(c=>{const option=el("option","",c.name);option.value=c.id;select.append(option);});
+      const due=new Date();due.setDate(due.getDate()+1);byId("crm-task-form").elements.dueDate.value=[due.getFullYear(),String(due.getMonth()+1).padStart(2,"0"),String(due.getDate()).padStart(2,"0")].join("-");
+      byId("crm-task-dialog").showModal();
+    });
+    byId("crm-cancel-task").addEventListener("click",()=>byId("crm-task-dialog").close());
+    byId("crm-task-form").addEventListener("submit",e=>{
+      e.preventDefault();const values=new FormData(e.currentTarget),title=String(values.get("title")||"").trim(),owner=String(values.get("owner")||"").trim(),dueDate=String(values.get("dueDate")||"");
+      if(!title||!owner||!dueDate||!customers.some(c=>c.id===values.get("customerId")))return;
+      tasks.unshift({id:"CF-T-"+String(Date.now()),customerId:String(values.get("customerId")),title,owner,dueAt:new Date(dueDate+"T23:59:59").toISOString(),status:"Open"});
+      e.currentTarget.reset();byId("crm-task-dialog").close();renderTasks();toast("Preview follow-up created in this session.");
+    });
+    byId("crm-task-filter").addEventListener("change",e=>{taskFilter=e.target.value;renderTasks();});
+    byId("crm-task-list").addEventListener("click",e=>{
+      const button=e.target.closest("[data-task-action]");if(!button)return;
+      const task=tasks.find(item=>item.id===button.dataset.taskId);if(!task||!ops.canComplete(task))return;
+      if(button.dataset.taskAction==="start"&&task.status==="Open")task.status="In Progress";
+      else if(button.dataset.taskAction==="done")task.status="Done";
+      else if(button.dataset.taskAction==="cancel")task.status="Cancelled";
+      renderTasks();
     });
     byId("crm-customer-rows").addEventListener("click",e=>{const button=e.target.closest("[data-customer-id]");if(button)showDetail(button.dataset.customerId);});
     ["crm-close-detail","crm-detail-done"].forEach(id=>byId(id).addEventListener("click",()=>byId("crm-detail-dialog").close()));
     renderRows();
     if(window.ClientFlowFollowups)window.ClientFlowFollowups.mount(byId("crm-followups-root"),customers);
+    renderRows();renderTasks();
   }
   window.ClientFlowCRM={render};
 })();
