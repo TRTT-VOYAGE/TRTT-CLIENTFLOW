@@ -18,7 +18,7 @@ The decorative Universe canvas could visually compete with dashboard copy, inclu
 - No Actions were triggered and no deployment was performed.
 
 ## Verification
-- GitHub read-back of changed CSS/JS: pending at PR preparation.
+- GitHub read-back of both changed CSS/JS files and this document: PASS (contents and blob SHAs re-fetched from the feature branch).
 - JavaScript syntax / automated tests: NOT RUN.
 - Browser visual QA at 360px, 390px, 768px, 1024px and 1440px: NOT TESTED.
 - Actual mobile device, screen reader and measured performance: NOT TESTED.
