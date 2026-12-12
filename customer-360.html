@@ -1,0 +1,329 @@
+<!-- =========================================================================
+     TRTT CLIENTFLOW DIAMOND EDITION — COMPLETE CUSTOMER 360 PROFILE MODULE
+     ========================================================================= -->
+<style>
+  .c360-shell {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-top: 3px solid #38BDF8;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 16px;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  .c360-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #2C366B;
+    margin-bottom: 16px;
+  }
+  .c360-name { font-size: 1.2rem; font-weight: 800; color: #FFD700; }
+  .c360-company { font-size: 0.88rem; color: #38BDF8; margin-top: 2px; }
+  .c360-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: #94A3B8;
+  }
+  .c360-chip {
+    background: #11152D;
+    border: 1px solid #2C366B;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #F8FAFC;
+  }
+  .c360-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 16px;
+  }
+  .c360-card {
+    background: #11152D;
+    border: 1px solid #2C366B;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .c360-card h4 {
+    color: #FFD700;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+  .c360-kv {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(44, 54, 107, 0.55);
+    font-size: 0.82rem;
+    gap: 10px;
+  }
+  .c360-kv:last-child { border-bottom: none; }
+  .c360-k { color: #94A3B8; }
+  .c360-v { font-weight: 700; color: #F8FAFC; text-align: right; }
+
+  .c360-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .c360-form select, .c360-form input {
+    background: #181E3E;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+  }
+  .c360-form input { flex: 1; min-width: 180px; }
+  .c360-btn {
+    background: #FFD700;
+    color: #11152D;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-weight: 800;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .c360-btn.ghost {
+    background: transparent;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+  }
+  .c360-timeline {
+    max-height: 260px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .c360-log {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-left: 3px solid #F472B6;
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 0.8rem;
+  }
+  .c360-log-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: #38BDF8;
+    margin-bottom: 3px;
+    font-weight: 700;
+  }
+  @media (max-width: 820px) {
+    .c360-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="c360-shell" id="fullCustomer360Box">
+  <div class="c360-top">
+    <div>
+      <div class="c360-name" id="f360Name">সম্পূর্ণ Customer 360 Profile</div>
+      <div class="c360-company" id="f360Company">ক্লায়েন্ট নির্বাচন করলে পূর্ণ প্রোফাইল দেখা যাবে</div>
+      <div class="c360-meta-row">
+        <span class="c360-chip" id="f360IdChip">ID: -</span>
+        <span class="c360-chip" id="f360SegmentChip">Segment: -</span>
+        <span class="c360-chip" id="f360StageChip">Stage: -</span>
+        <span class="c360-chip" id="f360ValueChip" style="color:#FFD700;font-weight:700;">Value: ৳0</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <select id="f360ClientPicker" style="background:#11152D;color:#F8FAFC;border:1px solid #2C366B;border-radius:8px;padding:7px 10px;font-size:0.82rem;"></select>
+      <button type="button" class="c360-btn ghost" id="f360QuickTaskBtn">+ ফলো-আপ টাস্ক</button>
+    </div>
+  </div>
+
+  <div class="c360-grid">
+    <!-- বাম কলাম: সম্পূর্ণ Customer Profile তথ্য -->
+    <div class="c360-card">
+      <h4>ক্লায়েন্ট প্রোফাইল সারসংক্ষেপ</h4>
+      <div class="c360-kv"><span class="c360-k">পুরো নাম</span><span class="c360-v" id="f360DetailName">-</span></div>
+      <div class="c360-kv"><span class="c360-k">কোম্পানি / ব্যবসা</span><span class="c360-v" id="f360DetailCompany">-</span></div>
+      <div class="c360-kv"><span class="c360-k">ফোন / WhatsApp</span><span class="c360-v" id="f360DetailPhone">-</span></div>
+      <div class="c360-kv"><span class="c360-k">সেগমেন্ট</span><span class="c360-v" id="f360DetailSegment">-</span></div>
+      <div class="c360-kv"><span class="c360-k">পাইপলাইন স্টেজ</span><span class="c360-v" id="f360DetailStage">-</span></div>
+      <div class="c360-kv"><span class="c360-k">ডিল ভ্যালু</span><span class="c360-v" id="f360DetailValue" style="color:#FFD700;">-</span></div>
+      <div class="c360-kv"><span class="c360-k">পরবর্তী ফলো-আপ</span><span class="c360-v" id="f360DetailFollowup" style="color:#38BDF8;">-</span></div>
+      <div class="c360-kv"><span class="c360-k">ডেটা সোর্স স্ট্যাটাস</span><span class="c360-v" style="color:#34D399;">Local / Synced State</span></div>
+    </div>
+
+    <!-- ডান কলাম: ইন্টারঅ্যাকশন হিস্ট্রি ও চ্যানেল লগ -->
+    <div class="c360-card">
+      <h4>ইন্টারঅ্যাকশন হিস্ট্রি ও নোটস (Call / WhatsApp / Meeting)</h4>
+      <div class="c360-form">
+        <select id="f360Channel">
+          <option value="Call">Call</option>
+          <option value="WhatsApp">WhatsApp</option>
+          <option value="Email">Email</option>
+          <option value="Meeting">Meeting</option>
+          <option value="Note">Note</option>
+        </select>
+        <input id="f360SummaryInput" type="text" placeholder="ক্লায়েন্টের সাথে কী কথা বা সিদ্ধান্ত হয়েছে লিখুন...">
+        <button type="button" class="c360-btn" id="f360SaveLogBtn">+ লগ যুক্ত করুন</button>
+      </div>
+      <div class="c360-timeline" id="f360Timeline"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const STORAGE_KEY = "trtt_clientflow_360_timeline_v1";
+    let timelineStore = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let selectedClientId = null;
+
+    function saveTimeline() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(timelineStore));
+    }
+
+    function getLeadsList() {
+      if (Array.isArray(window.leads) && window.leads.length) return window.leads;
+      return JSON.parse(
+        localStorage.getItem("trtt_clientflow_leads_v5") ||
+        localStorage.getItem("trtt_clientflow_leads_v4") ||
+        localStorage.getItem("trtt_clientflow_leads_v3") ||
+        "[]"
+      );
+    }
+
+    function getCurrencyRate() {
+      const code = document.getElementById("currencySelect")?.value || "BDT";
+      if (code === "EUR") return { sym: "€", rate: 0.0078, isBdt: false };
+      if (code === "USD") return { sym: "$", rate: 0.0084, isBdt: false };
+      return { sym: "৳", rate: 1, isBdt: true };
+    }
+
+    function fmtAmount(bdt) {
+      const c = getCurrencyRate();
+      const n = Number(bdt || 0) * c.rate;
+      return c.sym + (c.isBdt ? Math.round(n).toLocaleString() : n.toFixed(2));
+    }
+
+    function ensureSeedLogs(lead) {
+      if (!timelineStore[lead.id]) {
+        const seeded = [];
+        if (Array.isArray(lead.notes) && lead.notes.length) {
+          lead.notes.forEach(txt => seeded.push({
+            channel: "Note",
+            summary: txt,
+            time: "Profile History"
+          }));
+        }
+        if (lead.followup) {
+          seeded.push({
+            channel: "Follow-up",
+            summary: lead.followup,
+            time: "Scheduled"
+          });
+        }
+        timelineStore[lead.id] = seeded;
+        saveTimeline();
+      }
+      return timelineStore[lead.id];
+    }
+
+    window.renderFullCustomer360 = function (targetId) {
+      const list = getLeadsList();
+      const picker = document.getElementById("f360ClientPicker");
+      if (!list.length) return;
+
+      if (targetId) selectedClientId = targetId;
+      if (!selectedClientId || !list.some(l => l.id === selectedClientId)) {
+        selectedClientId = list[0].id;
+      }
+
+      picker.innerHTML = list.map(l => `<option value="${l.id}">${l.name} (${l.company})</option>`).join("");
+      picker.value = selectedClientId;
+
+      const lead = list.find(l => l.id === selectedClientId) || list[0];
+      const formattedVal = fmtAmount(lead.valueBdt);
+
+      document.getElementById("f360Name").textContent = lead.name;
+      document.getElementById("f360Company").textContent = lead.company + " · Complete Customer 360 Profile";
+      document.getElementById("f360IdChip").textContent = "ID: " + lead.id;
+      document.getElementById("f360SegmentChip").textContent = "Segment: " + lead.segment;
+      document.getElementById("f360StageChip").textContent = "Stage: " + lead.stage;
+      document.getElementById("f360ValueChip").textContent = "Value: " + formattedVal;
+
+      document.getElementById("f360DetailName").textContent = lead.name;
+      document.getElementById("f360DetailCompany").textContent = lead.company;
+      document.getElementById("f360DetailPhone").textContent = lead.phone || "-";
+      document.getElementById("f360DetailSegment").textContent = lead.segment;
+      document.getElementById("f360DetailStage").textContent = lead.stage;
+      document.getElementById("f360DetailValue").textContent = formattedVal;
+      document.getElementById("f360DetailFollowup").textContent = lead.followup || "নির্ধারিত নেই";
+
+      const entries = ensureSeedLogs(lead);
+      const tlBox = document.getElementById("f360Timeline");
+      tlBox.innerHTML = entries.length
+        ? entries.map(item => `
+            <div class="c360-log">
+              <div class="c360-log-head">
+                <span>[${item.channel}]</span>
+                <span>${item.time}</span>
+              </div>
+              <div>${item.summary}</div>
+            </div>
+          `).join("")
+        : `<div class="c360-log" style="color:#94A3B8;">এই ক্লায়েন্টের কোনো ইন্টারঅ্যাকশন লগ এখনো যুক্ত করা হয়নি।</div>`;
+    };
+
+    document.getElementById("f360ClientPicker").addEventListener("change", e => {
+      window.renderFullCustomer360(e.target.value);
+    });
+
+    document.getElementById("f360SaveLogBtn").addEventListener("click", () => {
+      const inp = document.getElementById("f360SummaryInput");
+      const summary = inp.value.trim();
+      if (!summary || !selectedClientId) return;
+      const channel = document.getElementById("f360Channel").value;
+      if (!timelineStore[selectedClientId]) timelineStore[selectedClientId] = [];
+      timelineStore[selectedClientId].unshift({
+        channel,
+        summary,
+        time: new Date().toLocaleString()
+      });
+      inp.value = "";
+      saveTimeline();
+      window.renderFullCustomer360(selectedClientId);
+    });
+
+    document.getElementById("f360QuickTaskBtn").addEventListener("click", () => {
+      const list = getLeadsList();
+      const lead = list.find(l => l.id === selectedClientId);
+      if (!lead) return;
+      const taskInput = document.getElementById("newTaskText");
+      const addTaskBtn = document.getElementById("addTaskBtn");
+      if (taskInput && addTaskBtn) {
+        taskInput.value = "Follow up with " + lead.name + " (" + lead.company + ")";
+        addTaskBtn.click();
+      }
+    });
+
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("button");
+      if (btn && btn.textContent.includes("360°")) {
+        const match = btn.getAttribute("onclick")?.match(/'([^']+)'/);
+        if (match && match[1]) {
+          setTimeout(() => window.renderFullCustomer360(match[1]), 20);
+        }
+      }
+    });
+
+    document.getElementById("currencySelect")?.addEventListener("change", () => {
+      setTimeout(() => window.renderFullCustomer360(selectedClientId), 15);
+    });
+
+    window.renderFullCustomer360();
+  })();
+</script>
