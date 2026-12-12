@@ -9,10 +9,15 @@
   ];
   let customers = seed.map(item=>({...item}));
   let query = "", status = "All";
+  window.CLIENTFLOW_CRM_FILTER = function(records, searchTerm, statusFilter) {
+    const q=String(searchTerm||"").trim().toLowerCase();
+    const state=String(statusFilter||"All");
+    return records.filter(c=>(state==="All"||c.status===state)&&[c.name,c.contact,c.email,c.id,c.owner].some(v=>String(v).toLowerCase().includes(q)));
+  };
   const byId = id => document.getElementById(id);
   const el = (tag, cls, value) => {const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node;};
   const initials = name => name.split(/\\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase();
-  function visible(){return customers.filter(c=>(status==="All"||c.status===status)&&[c.name,c.contact,c.email,c.id,c.owner].some(v=>v.toLowerCase().includes(query)));}
+  function visible(){return window.CLIENTFLOW_CRM_FILTER(customers,query,status);}
   function renderRows(){
     const body=byId("crm-customer-rows"), rows=visible();body.replaceChildren();
     rows.forEach(c=>{
