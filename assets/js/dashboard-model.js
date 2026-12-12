@@ -32,7 +32,7 @@
       leads: customerRows.filter(customer => customer.status === "Lead").length,
       unassignedCustomers: customerRows.filter(customer => !customer.owner || customer.owner === "Unassigned").length,
       totalTasks: taskRows.length,
-      openTasks: open + inProgress + overdue,
+      openTasks: open + inProgress,
       overdueTasks: overdue,
       inProgressTasks: inProgress,
       completedTasks: done,
