@@ -110,6 +110,30 @@
     });
     byId("crm-task-empty").hidden=rows.length!==0;
   }
+  function getDashboardSnapshot(){
+    seedTasks();
+    return {
+      customers: customers.map(({id,name,status,owner})=>({id,name,status,owner})),
+      tasks: tasks.map(({id,customerId,title,owner,dueAt,status})=>({id,customerId,title,owner,dueAt,status}))
+    };
+  }
+  function openAddCustomer(){
+    const dialog=byId("crm-add-dialog");
+    if(!dialog)return;
+    dialog.showModal();
+    const field=byId("crm-add-form")?.elements?.name;
+    if(field)field.focus();
+  }
+  function openAddTask(){
+    const dialog=byId("crm-task-dialog"),select=byId("crm-task-customer");
+    if(!dialog||!select)return;
+    select.replaceChildren();
+    customers.forEach(customer=>{const option=el("option","",customer.name);option.value=customer.id;select.append(option);});
+    const due=new Date();due.setDate(due.getDate()+1);
+    byId("crm-task-form").elements.dueDate.value=[due.getFullYear(),String(due.getMonth()+1).padStart(2,"0"),String(due.getDate()).padStart(2,"0")].join("-");
+    dialog.showModal();
+    byId("crm-task-form").elements.title.focus();
+  }
   function render(){
     const root=byId("crm-workspace-view");if(!root)return;
     seedTasks();
@@ -143,7 +167,7 @@
     byId("crm-search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderRows();});
     byId("crm-status").addEventListener("change",e=>{status=e.target.value;renderRows();});
     byId("crm-segment-bar").addEventListener("click",e=>{const button=e.target.closest("[data-crm-segment]");if(!button)return;segment=button.dataset.crmSegment;renderRows();});
-    byId("crm-add").addEventListener("click",()=>byId("crm-add-dialog").showModal());
+    byId("crm-add").addEventListener("click",openAddCustomer);
     byId("crm-export").addEventListener("click",()=>{
       const rows=visible();
       if(!rows.length){toast("No customer records match the current filters.");return;}
@@ -186,12 +210,7 @@
       showTimeline(customer.id);
       toast("Preview preferences updated in this browser session.");
     });
-    byId("crm-add-task").addEventListener("click",()=>{
-      const select=byId("crm-task-customer");select.replaceChildren();
-      customers.forEach(c=>{const option=el("option","",c.name);option.value=c.id;select.append(option);});
-      const due=new Date();due.setDate(due.getDate()+1);byId("crm-task-form").elements.dueDate.value=[due.getFullYear(),String(due.getMonth()+1).padStart(2,"0"),String(due.getDate()).padStart(2,"0")].join("-");
-      byId("crm-task-dialog").showModal();
-    });
+    byId("crm-add-task").addEventListener("click",openAddTask);
     byId("crm-cancel-task").addEventListener("click",()=>byId("crm-task-dialog").close());
     byId("crm-task-form").addEventListener("submit",e=>{
       e.preventDefault();const values=new FormData(e.currentTarget),title=String(values.get("title")||"").trim(),owner=String(values.get("owner")||"").trim(),dueDate=String(values.get("dueDate")||"");
@@ -214,5 +233,5 @@
     if(window.ClientFlowFollowups)window.ClientFlowFollowups.mount(byId("crm-followups-root"),customers);
     renderRows();renderTasks();
   }
-  window.ClientFlowCRM={render};
+  window.ClientFlowCRM={render,getDashboardSnapshot,openAddCustomer,openAddTask};
 })();
