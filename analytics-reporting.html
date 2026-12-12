@@ -1,0 +1,285 @@
+<!-- =========================================================================
+     TRTT CLIENTFLOW DIAMOND EDITION — ANALYTICS & REPORTING MODULE
+     (Sales, Customer & Revenue Reports · Local / Synced State)
+     Theme: #11152D | Gold (#FFD700) | Cyan (#38BDF8) | Pink (#F472B6)
+     ========================================================================= -->
+<style>
+  .ar-shell {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-top: 3px solid #34D399;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 16px;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  .ar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2C366B;
+    margin-bottom: 14px;
+  }
+  .ar-title { color: #FFD700; font-size: 1.05rem; font-weight: 800; }
+  .ar-sub { color: #94A3B8; font-size: 0.78rem; }
+
+  .ar-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ar-tab {
+    background: #11152D;
+    color: #94A3B8;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ar-tab.active {
+    background: rgba(255, 215, 0, 0.14);
+    color: #FFD700;
+    border-color: #FFD700;
+  }
+
+  .ar-summary-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .ar-stat {
+    background: #11152D;
+    border: 1px solid #2C366B;
+    border-radius: 10px;
+    padding: 11px 12px;
+  }
+  .ar-stat-lbl { font-size: 0.74rem; color: #94A3B8; }
+  .ar-stat-val { font-size: 1.2rem; font-weight: 800; color: #38BDF8; margin-top: 3px; }
+  .ar-stat-val.gold { color: #FFD700; }
+  .ar-stat-val.pink { color: #F472B6; }
+
+  .ar-table-wrap { overflow-x: auto; margin-bottom: 12px; }
+  .ar-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .ar-table th, .ar-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #2C366B;
+    text-align: left;
+  }
+  .ar-table th { background: #11152D; color: #FFD700; }
+
+  .ar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ar-btn {
+    background: #FFD700;
+    color: #11152D;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ar-btn.cyan { background: #38BDF8; }
+  .ar-btn.ghost {
+    background: #11152D;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+  }
+  .ar-msg { font-size: 0.78rem; color: #34D399; font-weight: 700; }
+</style>
+
+<div class="ar-shell" id="analyticsReportingModule">
+  <div class="ar-head">
+    <div>
+      <div class="ar-title">📈 ANALYTICS &amp; REPORTING · SALES, CUSTOMER &amp; REVENUE</div>
+      <div class="ar-sub">সেলস ফানেল, কাস্টমার সেগমেন্ট এবং রেভিনিউ রিপোর্ট + CSV এক্সপোর্ট (Local / Synced State)</div>
+    </div>
+    <span style="font-size:0.75rem;color:#34D399;font-weight:700;" id="arCurrLabel">Currency: BDT</span>
+  </div>
+
+  <div class="ar-tabs">
+    <button type="button" class="ar-tab active" data-artab="sales">Sales Report</button>
+    <button type="button" class="ar-tab" data-artab="customer">Customer Report</button>
+    <button type="button" class="ar-tab" data-artab="revenue">Revenue Report</button>
+  </div>
+
+  <div class="ar-summary-row" id="arSummaryCards"></div>
+
+  <div class="ar-table-wrap">
+    <table class="ar-table">
+      <thead id="arTableHead"></thead>
+      <tbody id="arTableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="ar-actions">
+    <button type="button" class="ar-btn cyan" id="arRefreshBtn">Refresh Report</button>
+    <button type="button" class="ar-btn" id="arExportCsvBtn">Export Report CSV</button>
+    <button type="button" class="ar-btn ghost" id="arPrintBtn">Print / Save PDF</button>
+    <span class="ar-msg" id="arStatusMsg"></span>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const STAGES = ["New", "Qualified", "Proposal", "Won", "Lost"];
+    const WEIGHTS = { New: 0.15, Qualified: 0.35, Proposal: 0.65, Won: 1.0, Lost: 0.0 };
+    const SEGMENTS = ["SME", "E-Commerce", "Enterprise", "International"];
+    let activeReportTab = "sales";
+
+    function loadLeads() {
+      if (Array.isArray(window.leads) && window.leads.length) return window.leads;
+      const key = Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_leads_")) || "trtt_clientflow_leads_v5";
+      return JSON.parse(localStorage.getItem(key) || "[]");
+    }
+
+    function getCurrencyInfo() {
+      const code = document.getElementById("currencySelect")?.value || "BDT";
+      if (code === "EUR") return { code, sym: "€", rate: 0.0078, isBdt: false };
+      if (code === "USD") return { code, sym: "$", rate: 0.0084, isBdt: false };
+      return { code: "BDT", sym: "৳", rate: 1, isBdt: true };
+    }
+
+    function fmt(bdt) {
+      const c = getCurrencyInfo();
+      const val = Number(bdt || 0) * c.rate;
+      return c.sym + (c.isBdt ? Math.round(val).toLocaleString() : val.toFixed(2));
+    }
+
+    function buildRowsAndSummary(leads) {
+      const totalDeals = leads.length;
+      const wonLeads = leads.filter(l => l.stage === "Won");
+      const grossBdt = leads.reduce((s, l) => s + Number(l.valueBdt || 0), 0);
+      const wonBdt = wonLeads.reduce((s, l) => s + Number(l.valueBdt || 0), 0);
+      const weightedBdt = leads.reduce((s, l) => s + Number(l.valueBdt || 0) * (WEIGHTS[l.stage] ?? 0.2), 0);
+      const winRate = totalDeals ? Math.round((wonLeads.length / totalDeals) * 100) : 0;
+
+      if (activeReportTab === "customer") {
+        const summary = [
+          { lbl: "Total Customers / Leads", val: String(totalDeals), cls: "" },
+          { lbl: "Closed Won Accounts", val: String(wonLeads.length), cls: "gold" },
+          { lbl: "Segments Tracked", val: String(SEGMENTS.length), cls: "pink" },
+          { lbl: "Win Conversion", val: winRate + "%", cls: "" }
+        ];
+        const headers = ["Segment", "Total Accounts", "Won Accounts", "Segment Value", "Share %"];
+        const rows = SEGMENTS.map(seg => {
+          const list = leads.filter(l => l.segment === seg);
+          const wonCnt = list.filter(l => l.stage === "Won").length;
+          const sumBdt = list.reduce((s, l) => s + Number(l.valueBdt || 0), 0);
+          const share = grossBdt ? Math.round((sumBdt / grossBdt) * 100) : 0;
+          return [seg, String(list.length), String(wonCnt), fmt(sumBdt), share + "%"];
+        });
+        return { summary, headers, rows };
+      }
+
+      if (activeReportTab === "revenue") {
+        const avgDealBdt = totalDeals ? grossBdt / totalDeals : 0;
+        const summary = [
+          { lbl: "Realized Revenue (Won)", val: fmt(wonBdt), cls: "gold" },
+          { lbl: "Weighted Forecast", val: fmt(weightedBdt), cls: "" },
+          { lbl: "Gross Pipeline", val: fmt(grossBdt), cls: "pink" },
+          { lbl: "Avg. Deal Size", val: fmt(avgDealBdt), cls: "" }
+        ];
+        const headers = ["Stage", "Deals", "Gross Value", "Weight", "Weighted Revenue"];
+        const rows = STAGES.map(st => {
+          const list = leads.filter(l => l.stage === st);
+          const sumBdt = list.reduce((s, l) => s + Number(l.valueBdt || 0), 0);
+          const w = WEIGHTS[st] ?? 0;
+          return [st, String(list.length), fmt(sumBdt), Math.round(w * 100) + "%", fmt(sumBdt * w)];
+        });
+        return { summary, headers, rows };
+      }
+
+      // Default: sales
+      const activePipeBdt = leads.filter(l => l.stage !== "Lost").reduce((s, l) => s + Number(l.valueBdt || 0), 0);
+      const summary = [
+        { lbl: "Total Opportunities", val: String(totalDeals), cls: "" },
+        { lbl: "Active Pipeline Value", val: fmt(activePipeBdt), cls: "gold" },
+        { lbl: "Won Deals", val: String(wonLeads.length), cls: "pink" },
+        { lbl: "Win Rate", val: winRate + "%", cls: "" }
+      ];
+      const headers = ["Sales Stage", "Deal Count", "Total Deal Value", "Stage Share"];
+      const rows = STAGES.map(st => {
+        const list = leads.filter(l => l.stage === st);
+        const sumBdt = list.reduce((s, l) => s + Number(l.valueBdt || 0), 0);
+        const pct = grossBdt ? Math.round((sumBdt / grossBdt) * 100) : 0;
+        return [st, String(list.length), fmt(sumBdt), pct + "%"];
+      });
+      return { summary, headers, rows };
+    }
+
+    let currentReportData = { summary: [], headers: [], rows: [] };
+
+    window.renderAnalyticsReports = function () {
+      const leads = loadLeads();
+      const curr = getCurrencyInfo();
+      document.getElementById("arCurrLabel").textContent = "Currency: " + curr.code;
+
+      currentReportData = buildRowsAndSummary(leads);
+
+      document.getElementById("arSummaryCards").innerHTML = currentReportData.summary.map(item => `
+        <div class="ar-stat">
+          <div class="ar-stat-lbl">${item.lbl}</div>
+          <div class="ar-stat-val ${item.cls}">${item.val}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("arTableHead").innerHTML =
+        "<tr>" + currentReportData.headers.map(h => `<th>${h}</th>`).join("") + "</tr>";
+
+      document.getElementById("arTableBody").innerHTML = currentReportData.rows.length
+        ? currentReportData.rows.map(r =>
+            "<tr>" + r.map((cell, idx) => `<td style="${idx === 0 ? "font-weight:700;color:#38BDF8;" : ""}">${cell}</td>`).join("") + "</tr>"
+          ).join("")
+        : `<tr><td colspan="${currentReportData.headers.length}" style="text-align:center;color:#94A3B8;">রিপোর্ট তৈরির মতো ডেটা পাওয়া যায়নি।</td></tr>`;
+    };
+
+    document.querySelectorAll(".ar-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeReportTab = btn.dataset.artab;
+        document.querySelectorAll(".ar-tab").forEach(t => t.classList.toggle("active", t === btn));
+        document.getElementById("arStatusMsg").textContent = "";
+        window.renderAnalyticsReports();
+      });
+    });
+
+    document.getElementById("arRefreshBtn").addEventListener("click", () => {
+      window.renderAnalyticsReports();
+      document.getElementById("arStatusMsg").textContent = "রিপোর্ট আপডেট করা হয়েছে।";
+    });
+
+    document.getElementById("arExportCsvBtn").addEventListener("click", () => {
+      if (typeof window.hasClientflowPermission === "function" && !window.hasClientflowPermission("export")) {
+        document.getElementById("arStatusMsg").textContent = "রিপোর্ট এক্সপোর্টের জন্য Admin বা Manager রোল প্রয়োজন।";
+        return;
+      }
+      const csvLines = [
+        currentReportData.headers.join(","),
+        ...currentReportData.rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      ];
+      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "trtt-clientflow-" + activeReportTab + "-report.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("arStatusMsg").textContent = activeReportTab.toUpperCase() + " CSV রিপোর্ট ডাউনলোড হয়েছে।";
+      if (typeof window.recordClientflowAudit === "function") {
+        window.recordClientflowAudit("Lead / Deal", "Exported " + activeReportTab + " analytics report to CSV.");
+      }
+    });
+
+    document.getElementById("arPrintBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("currencySelect")?.addEventListener("change", () => {
+      setTimeout(window.renderAnalyticsReports, 15);
+    });
+
+    window.renderAnalyticsReports();
+  })();
+</script>
