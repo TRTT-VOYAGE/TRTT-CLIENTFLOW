@@ -16,7 +16,7 @@
   };
   const byId = id => document.getElementById(id);
   const el = (tag, cls, value) => {const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node;};
-  const initials = name => name.split(/\\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase();
+  const initials = name => name.split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase();
   function visible(){return window.CLIENTFLOW_CRM_FILTER(customers,query,status);}
   function renderRows(){
     const body=byId("crm-customer-rows"), rows=visible();body.replaceChildren();
