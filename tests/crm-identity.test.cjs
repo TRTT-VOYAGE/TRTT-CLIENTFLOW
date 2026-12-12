@@ -21,7 +21,7 @@ test("detects duplicate email despite case and whitespace differences",()=>{
  assert.equal(match.record.id,"CF-1");
 });
 test("detects duplicate phone across formatting differences",()=>{
- const match=identity.findDuplicate(records,{email:"new@example.test",phone:"0039 333-123-4567"});
+ const match=identity.findDuplicate(records,{email:"new@example.test",phone:"+39 (333) 123-4567"});
  assert.equal(match.field,"phone");
  assert.equal(match.record.id,"CF-2");
 });

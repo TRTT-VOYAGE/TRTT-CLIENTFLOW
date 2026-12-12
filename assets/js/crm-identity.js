@@ -3,7 +3,7 @@
     return String(value??"").trim().toLocaleLowerCase();
   }
   function normalizePhone(value){
-    const digits=String(value??"").replace(/\\D/g,"");
+    const digits=String(value??"").replace(/\D/g,"");
     return digits.length>=7?digits:"";
   }
   function findDuplicate(records,candidate){
