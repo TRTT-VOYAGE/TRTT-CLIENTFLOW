@@ -37,3 +37,15 @@
 .crm-timeline-copy small{color:var(--subtle);font-size:8px}
 @media(max-width:760px){.crm-task-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-task-row{align-items:flex-start;flex-direction:column}.crm-task-actions{width:100%;justify-content:flex-start}.crm-followup-tools{width:100%;justify-content:space-between}.crm-followup-tools .crm-primary{width:auto}.crm-detail-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.crm-detail-grid{grid-template-columns:1fr}.crm-followup{padding:13px}.crm-task-heading{align-items:flex-start;flex-direction:column}}
+
+/* T-11 — session-only customer privacy preference controls */
+.crm-dialog{max-height:calc(100dvh - 32px);overflow-y:auto}
+.crm-privacy-panel{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.crm-privacy-panel h4{margin:0 0 6px;font-size:14px}
+.crm-privacy-panel>.crm-local-note{margin:0 0 12px;line-height:1.5}
+.crm-consent-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.crm-consent-form label{display:grid;gap:5px;color:var(--muted);font-size:10px}
+.crm-consent-form select{width:100%;min-width:0;height:39px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--text);padding:0 10px;font:inherit}
+.crm-consent-form [role="status"]{grid-column:1/-1;line-height:1.5}
+.crm-consent-form .crm-form-actions{grid-column:1/-1}
+@media(max-width:420px){.crm-consent-form{grid-template-columns:1fr}}
