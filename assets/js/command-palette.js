@@ -8,6 +8,8 @@
     {id:"calendar",label:"Open Calendar",group:"OPERATIONS",description:"View upcoming work and schedules",keywords:"calendar schedule events",status:"PLANNED",kind:"navigate"},
     {id:"reports",label:"Open Reports & Analytics",group:"INTELLIGENCE",description:"Explore business reporting",keywords:"reports analytics intelligence",status:"PLANNED",kind:"navigate"},
     {id:"settings",label:"Open Settings",group:"SYSTEM",description:"Workspace preferences and controls",keywords:"settings preferences configuration",status:"PLANNED",kind:"navigate"},
+    {id:"add-customer",label:"Add a CRM customer",group:"CRM ACTIONS",description:"Open the customer form in the local CRM preview",keywords:"new customer create contact add",status:"LOCAL ACTION",kind:"action",action:"customer"},
+    {id:"new-followup",label:"Create a CRM follow-up",group:"CRM ACTIONS",description:"Create a task for a customer in this session",keywords:"task reminder follow up due date",status:"LOCAL ACTION",kind:"action",action:"followup"},
     {id:"session",label:"View Session Status",group:"SYSTEM",description:"Show what is active and connected",keywords:"session local browser status connection live",status:"LOCAL",kind:"session"}
   ];
   function filter(query,source){
@@ -35,6 +37,12 @@
     }
     function run(command){
       dialog.close();
+      if(command.kind==="action"){
+        document.dispatchEvent(new CustomEvent("clientflow:command",{detail:{route:"crm"}}));
+        if(command.action==="customer"&&window.ClientFlowCRM)window.ClientFlowCRM.openAddCustomer();
+        if(command.action==="followup"&&window.ClientFlowCRM)window.ClientFlowCRM.openAddTask();
+        return;
+      }
       if(command.kind==="session"){
         const session=window.CLIENTFLOW_SESSION;
         const elapsed=session?session.formatElapsed(Date.now()-session.startedAt):"unavailable";
