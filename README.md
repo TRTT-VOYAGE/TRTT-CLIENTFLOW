@@ -23,7 +23,7 @@ A premium, mobile-first business command experience with a distinctive TRTT desi
 - Live local clock and elapsed browser-session timer.
 - In-session activity stream that records actual navigation events in this browser tab.
 - Explicit connection and implementation status: local front-end active; server, authentication and live business data not connected.
-- Independent CRM customer workspace preview with search, status filtering and in-memory add-customer flow.
+- Independent CRM customer workspace preview with search, status filtering, in-memory add-customer flow and safe filtered CSV export.
 - Keyboard navigation, focus-visible styling, mobile drawer handling and reduced-motion support.
 - Zero-dependency Node.js tests for navigation, CRM filtering and session utilities.
 
