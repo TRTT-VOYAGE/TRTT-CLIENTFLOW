@@ -1,6 +1,7 @@
 (()=> {
 "use strict";
 const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const scope=window.TRTTUniverseScope;
 let active=null,raf=0,resizeObserver=null,mutationObserver=null;
 const random=(min,max)=>min+Math.random()*(max-min);
 function stop(){
@@ -14,6 +15,7 @@ function onPointerMove(event){const r=active.getBoundingClientRect();pointer={x:
 function onHeroClick(){pulseAt=performance.now()}
 function start(hero){
  stop();active=hero;pointer=null;
+ hero.querySelectorAll(":scope > .trtt-universe-canvas").forEach(node=>node.remove());
  const canvas=document.createElement("canvas");canvas.className="trtt-universe-canvas";canvas.setAttribute("aria-hidden","true");canvas.setAttribute("role","presentation");hero.insertBefore(canvas,hero.firstChild);
  const ctx=canvas.getContext("2d",{alpha:true,desynchronized:true});if(!ctx){canvas.remove();active=null;return}
  let width=0,height=0,dpr=1,stars=[];
@@ -34,7 +36,19 @@ function start(hero){
  resize();hero.addEventListener("pointermove",onPointerMove,{passive:true});hero.addEventListener("click",onHeroClick);if(typeof ResizeObserver!=="undefined"){resizeObserver=new ResizeObserver(resize);resizeObserver.observe(hero)}
  if(!reduced)raf=requestAnimationFrame(draw);else draw(0);
 }
-function sync(){const route=document.documentElement.dataset.route||"overview";const hero=route==="overview"?document.querySelector("#command-center:not([hidden]) .command-hero"):null;if(hero){if(active!==hero)start(hero)}else if(active)stop()}
+function sync(){
+ const route=document.documentElement.dataset.route||"overview";
+ const crmView=document.querySelector("#crm-workspace-view");
+ const crmVisible=!!crmView&&!crmView.hidden;
+ const hero=document.querySelector("#command-center:not([hidden]) .command-hero");
+ const target=scope&&scope.shouldMount(route,!!hero,crmVisible)?hero:null;
+ document.querySelectorAll(".trtt-universe-canvas").forEach(canvas=>{
+  const insideActiveHero=!!target&&target.contains(canvas);
+  if(!scope||!scope.isAllowedCanvas(route,insideActiveHero))canvas.remove();
+ });
+ if(target){if(active!==target)start(target)}
+ else if(active)stop();
+}
 function boot(){sync();mutationObserver=new MutationObserver(sync);mutationObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class"]});const routeObserver=new MutationObserver(sync);routeObserver.observe(document.documentElement,{attributes:true,attributeFilter:["data-route"]})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 window.TRTTUniverse={refresh:sync,destroy(){stop();if(mutationObserver)mutationObserver.disconnect()}};
