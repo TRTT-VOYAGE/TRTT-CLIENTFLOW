@@ -1,0 +1,17 @@
+.crm-interaction-log{display:grid;gap:10px;margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.crm-interaction-log h4{margin:0;font-size:14px}
+.crm-interaction-log>.crm-local-note{margin:0;line-height:1.5}
+.crm-interaction-form{display:grid;gap:10px}
+.crm-interaction-form label{display:grid;gap:5px;color:var(--muted);font-size:10px}
+.crm-interaction-form select,.crm-interaction-form textarea{width:100%;min-width:0;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--text);padding:10px;font:inherit}
+.crm-interaction-form select{height:39px;padding:0 10px}
+.crm-interaction-form textarea{min-height:84px;resize:vertical;line-height:1.5}
+.crm-interaction-form [role=status]{min-height:1em;margin:0;line-height:1.5}
+.crm-interaction-list{display:grid;gap:8px;list-style:none;padding:0;margin:0}
+.crm-interaction-item{padding:11px;border:1px solid var(--line);border-radius:10px;background:#ffffff05}
+.crm-interaction-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.crm-interaction-heading strong{font-size:10px;color:var(--gold-soft)}
+.crm-interaction-heading time{font-size:9px;color:var(--subtle)}
+.crm-interaction-item p{margin:6px 0 0;color:var(--muted);font-size:10px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.crm-interaction-empty{padding:12px;color:var(--subtle);font-size:10px}
+@media(max-width:420px){.crm-interaction-log{padding:12px}.crm-interaction-heading{align-items:flex-start;flex-direction:column}}
