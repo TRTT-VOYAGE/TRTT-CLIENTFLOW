@@ -19,6 +19,7 @@
   let sampleTimeline = savedWorkspace?.timeline || defaultTimeline;
   let customers = savedWorkspace?.customers || seed.map(item=>({...item,communicationPreferences:window.CLIENTFLOW_CRM_CONSENT.createDefaults()}));
   let tasks = savedWorkspace?.tasks || [];
+  let opportunities = savedWorkspace?.opportunities || [];
   let audit = savedWorkspace?.audit || [];
   let hasSavedState = Boolean(savedWorkspace);
   let query = "", status = "All", taskFilter = "All", activeCustomerId = null, segment = "all";
@@ -96,16 +97,16 @@
   function persistWorkspace(action,entity,recordId){
     const persistence=window.CLIENTFLOW_CRM_PERSISTENCE;
     if(!persistence)return false;
-    audit.unshift({id:"CF-AUD-"+Date.now()+"-"+Math.random().toString(16).slice(2),at:new Date().toISOString(),action,entity,recordId:String(recordId||"")});
-    audit=audit.slice(0,500);
-    const result=persistence.save({schemaVersion:persistence.VERSION,customers,tasks,timeline:sampleTimeline,audit});
-    if(!result.ok){toast("This browser could not save the CRM data. Export a backup before leaving this page.");return false;}
+    const previousAudit=audit;
+    audit=[{id:"CF-AUD-"+Date.now()+"-"+Math.random().toString(16).slice(2),at:new Date().toISOString(),action,entity,recordId:String(recordId||"")},...audit].slice(0,500);
+    const result=persistence.save({schemaVersion:persistence.VERSION,customers,tasks,opportunities,timeline:sampleTimeline,audit});
+    if(!result.ok){audit=previousAudit;toast("This browser could not save the CRM data. Export a backup before leaving this page.");return false;}
     hasSavedState=true;
     return true;
   }
   function downloadBackup(){
     const persistence=window.CLIENTFLOW_CRM_PERSISTENCE;
-    const content=persistence&&persistence.exportJSON({schemaVersion:persistence.VERSION,customers,tasks,timeline:sampleTimeline,audit});
+    const content=persistence&&persistence.exportJSON({schemaVersion:persistence.VERSION,customers,tasks,opportunities,timeline:sampleTimeline,audit});
     if(!content){toast("A valid CRM backup could not be created.");return;}
     const blob=new Blob([content],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");
     link.href=url;link.download="trtt-clientflow-backup-"+new Date().toISOString().slice(0,10)+".json";link.hidden=true;
@@ -119,12 +120,13 @@
     try{incoming=persistence.normalizeSnapshot(JSON.parse(await file.text()));}
     catch{toast("The selected file is not valid JSON.");return;}
     if(!incoming){toast("Backup rejected: schema or record validation failed.");return;}
-    const nextCustomers=customers.slice(),nextTasks=tasks.slice(),nextTimeline=Object.create(null),nextAudit=audit.slice();
+    const nextCustomers=customers.slice(),nextTasks=tasks.slice(),nextOpportunities=opportunities.slice(),nextTimeline=Object.create(null),nextAudit=audit.slice();
     Object.entries(sampleTimeline).forEach(([id,entries])=>{nextTimeline[id]=entries.map(entry=>entry.slice());});
-    const customerIds=new Set(nextCustomers.map(item=>item.id)),taskIds=new Set(nextTasks.map(item=>item.id));
-    let addedCustomers=0,addedTasks=0;
+    const customerIds=new Set(nextCustomers.map(item=>item.id)),taskIds=new Set(nextTasks.map(item=>item.id)),opportunityIds=new Set(nextOpportunities.map(item=>item.id));
+    let addedCustomers=0,addedTasks=0,addedOpportunities=0;
     incoming.customers.forEach(item=>{if(!customerIds.has(item.id)){nextCustomers.push(item);customerIds.add(item.id);addedCustomers++;}});
     incoming.tasks.forEach(item=>{if(!taskIds.has(item.id)&&(!item.customerId||customerIds.has(item.customerId))){nextTasks.push(item);taskIds.add(item.id);addedTasks++;}});
+    incoming.opportunities.forEach(item=>{if(!opportunityIds.has(item.id)&&customerIds.has(item.customerId)){nextOpportunities.push(item);opportunityIds.add(item.id);addedOpportunities++;}});
     Object.entries(incoming.timeline).forEach(([customerId,entries])=>{
       if(!customerIds.has(customerId))return;
       const current=nextTimeline[customerId]||[],seen=new Set(current.map(entry=>JSON.stringify(entry)));
@@ -133,18 +135,19 @@
     const auditIds=new Set(nextAudit.map(item=>item.id));
     incoming.audit.forEach(item=>{if(!auditIds.has(item.id)){nextAudit.push(item);auditIds.add(item.id);}});
     const candidate=persistence.normalizeSnapshot({
-      schemaVersion:persistence.VERSION,customers:nextCustomers,tasks:nextTasks,timeline:nextTimeline,audit:nextAudit.slice(-500)
+      schemaVersion:persistence.VERSION,customers:nextCustomers,tasks:nextTasks,opportunities:nextOpportunities,timeline:nextTimeline,audit:nextAudit.slice(-500)
     });
     if(!candidate){toast("Backup merge exceeds workspace limits or contains invalid records. No changes were applied.");return;}
-    const previous={customers,tasks,timeline:sampleTimeline,audit,hasSavedState};
-    customers=candidate.customers;tasks=candidate.tasks;sampleTimeline=candidate.timeline;audit=candidate.audit;
+    const previous={customers,tasks,opportunities,timeline:sampleTimeline,audit,hasSavedState};
+    customers=candidate.customers;tasks=candidate.tasks;opportunities=candidate.opportunities;sampleTimeline=candidate.timeline;audit=candidate.audit;
     if(!persistWorkspace("import","workspace","merge")){
-      customers=previous.customers;tasks=previous.tasks;sampleTimeline=previous.timeline;audit=previous.audit;hasSavedState=previous.hasSavedState;
+      customers=previous.customers;tasks=previous.tasks;opportunities=previous.opportunities;sampleTimeline=previous.timeline;audit=previous.audit;hasSavedState=previous.hasSavedState;
       toast("Backup could not be saved. Existing workspace data was preserved.");
       return;
     }
     renderRows();renderTasks();
-    toast("Backup merged: "+addedCustomers+" customers and "+addedTasks+" follow-ups added. Existing IDs were preserved.");
+    renderPipeline();
+    toast("Backup merged: "+addedCustomers+" customers, "+addedTasks+" follow-ups and "+addedOpportunities+" opportunities added. Existing IDs were preserved.");
   }
   function formatDue(value){const date=new Date(value);return Number.isNaN(date.getTime())?"Invalid due date":new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}).format(date);}
   function renderTasks(){
@@ -167,6 +170,38 @@
     });
     byId("crm-task-empty").hidden=rows.length!==0;
   }
+
+  const PIPELINE_STAGES=["Qualification","Discovery","Proposal","Negotiation","Won","Lost"];
+  function renderPipeline(){
+    const root=byId("crm-opportunity-list");if(!root)return;root.replaceChildren();
+    const counts=Object.fromEntries(PIPELINE_STAGES.map(stage=>[stage,opportunities.filter(item=>item.stage===stage).length]));
+    byId("crm-opportunity-count").textContent=opportunities.length+" opportunities";
+    byId("crm-opportunity-active").textContent=String(opportunities.filter(item=>!["Won","Lost"].includes(item.stage)).length);
+    byId("crm-opportunity-won").textContent=String(counts.Won);
+    byId("crm-opportunity-lost").textContent=String(counts.Lost);
+    if(!opportunities.length){root.append(el("p","crm-empty","No opportunities yet. Add a customer opportunity to begin the pipeline."));return;}
+    opportunities.forEach(item=>{
+      const customer=customers.find(value=>value.id===item.customerId),row=el("article","crm-opportunity-row");
+      const copy=el("div","crm-opportunity-copy");copy.append(el("strong","",item.title),el("small","",(customer?customer.name:"Unknown customer")+" · "+item.owner));
+      const amount=el("strong","crm-opportunity-amount",new Intl.NumberFormat(undefined,{style:"currency",currency:item.currency,maximumFractionDigits:0}).format(item.amount));
+      const stage=document.createElement("select");stage.className="crm-filter crm-opportunity-stage";stage.setAttribute("aria-label","Stage for "+item.title);
+      PIPELINE_STAGES.forEach(value=>{const option=el("option","",value);option.value=value;stage.append(option);});
+      stage.value=item.stage;stage.dataset.opportunityId=item.id;
+      const date=el("small","crm-opportunity-date",item.expectedCloseAt?"Expected close "+new Date(item.expectedCloseAt).toLocaleDateString():"No expected close date");
+      row.append(copy,amount,stage,date);root.append(row);
+    });
+  }
+  function createOpportunity(event){
+    event.preventDefault();const form=event.currentTarget,values=new FormData(form);
+    const customerId=String(values.get("customerId")||""),title=String(values.get("title")||"").trim(),owner=String(values.get("owner")||"").trim()||"Unassigned";
+    const amount=Number(values.get("amount")),currency=String(values.get("currency")||"BDT"),stage=String(values.get("stage")||"Qualification"),date=String(values.get("expectedCloseAt")||"");
+    if(!customers.some(item=>item.id===customerId)||!title||title.length>140||!Number.isFinite(amount)||amount<0||amount>1000000000000||!["BDT","EUR","USD"].includes(currency)||!PIPELINE_STAGES.includes(stage)){toast("Opportunity rejected: check customer, title, amount, currency and stage.");return;}
+    const item={id:"CF-O-"+Date.now()+"-"+Math.random().toString(16).slice(2,8),customerId,title,owner,amount,currency,stage,expectedCloseAt:date?new Date(date+"T12:00:00").toISOString():""};
+    opportunities.unshift(item);
+    if(!persistWorkspace("create","opportunity",item.id)){opportunities=opportunities.filter(value=>value.id!==item.id);toast("Opportunity was not saved; existing CRM data was preserved.");return;}
+    form.reset();renderPipeline();toast("Opportunity saved in this browser-local workspace.");
+  }
+
   function getDashboardSnapshot(){
     seedTasks();
     return {
@@ -209,6 +244,22 @@
           <button type="button" class="crm-segment" data-crm-segment="preference-review" aria-pressed="false">Preference review <b data-segment-count>0</b></button>
         </div>
         <div class="crm-summary"><div class="crm-stat"><span>Total records</span><strong id="crm-total">0</strong></div><div class="crm-stat"><span>Active customers</span><strong id="crm-active">0</strong></div><div class="crm-stat"><span>Qualified leads</span><strong id="crm-leads">0</strong></div><div class="crm-stat"><span>Inactive</span><strong id="crm-inactive">0</strong></div></div>
+        <section class="crm-pipeline" aria-labelledby="crm-pipeline-title">
+          <div class="crm-followup-head"><div><p class="eyebrow">REVENUE PIPELINE</p><h2 id="crm-pipeline-title">Sales opportunities</h2><p>Track customer-linked opportunities through a clear local pipeline.</p></div><span id="crm-opportunity-count" class="crm-local-note">0 opportunities</span></div>
+          <div class="crm-pipeline-metrics"><div><span>Active</span><strong id="crm-opportunity-active">0</strong></div><div><span>Won</span><strong id="crm-opportunity-won">0</strong></div><div><span>Lost</span><strong id="crm-opportunity-lost">0</strong></div></div>
+          <form id="crm-opportunity-form" class="crm-opportunity-form">
+            <label>Customer<select name="customerId" id="crm-opportunity-customer" required></select></label>
+            <label>Opportunity<input name="title" maxlength="140" required placeholder="e.g. Annual service agreement"></label>
+            <label>Amount<input name="amount" type="number" min="0" max="1000000000000" step="0.01" value="0" required></label>
+            <label>Currency<select name="currency"><option>BDT</option><option>EUR</option><option>USD</option></select></label>
+            <label>Stage<select name="stage"><option>Qualification</option><option>Discovery</option><option>Proposal</option><option>Negotiation</option><option>Won</option><option>Lost</option></select></label>
+            <label>Owner<input name="owner" maxlength="80" value="Unassigned"></label>
+            <label>Expected close<input name="expectedCloseAt" type="date"></label>
+            <button class="crm-primary" type="submit">＋ Add opportunity</button>
+          </form>
+          <div id="crm-opportunity-list" class="crm-opportunity-list" aria-live="polite"></div>
+          <p class="crm-local-note">LOCAL DEVICE STORAGE · NOT A LIVE REVENUE FORECAST</p>
+        </section>
         <section class="crm-followup">
           <div class="crm-followup-head"><div><p class="eyebrow">RELATIONSHIP OPERATIONS</p><h2>Follow-up desk</h2><p>Keep the next customer action visible and owned.</p></div><div class="crm-followup-tools"><span id="crm-task-count">0 tasks</span><button id="crm-add-task" class="crm-primary" type="button">＋ New follow-up</button></div></div>
           <div class="crm-task-metrics"><div><span>Overdue</span><strong id="crm-task-overdue">0</strong></div><div><span>Open</span><strong id="crm-task-open">0</strong></div><div><span>In progress</span><strong id="crm-task-progress">0</strong></div><div><span>Done</span><strong id="crm-task-done">0</strong></div></div>
@@ -278,6 +329,16 @@
       persistWorkspace("update","communication-preferences",customer.id);
       toast("Preferences saved in this browser.");
     });
+    const opportunityCustomer=byId("crm-opportunity-customer");
+    customers.forEach(customer=>{const option=el("option","",customer.name);option.value=customer.id;opportunityCustomer.append(option);});
+    byId("crm-opportunity-form").addEventListener("submit",createOpportunity);
+    byId("crm-opportunity-list").addEventListener("change",event=>{
+      const select=event.target.closest("[data-opportunity-id]");if(!select)return;
+      const item=opportunities.find(value=>value.id===select.dataset.opportunityId);if(!item)return;
+      const previousStage=item.stage;item.stage=select.value;
+      if(!persistWorkspace("update","opportunity",item.id)){item.stage=previousStage;select.value=previousStage;toast("Stage update was not saved.");return;}
+      renderPipeline();
+    });
     byId("crm-add-task").addEventListener("click",openAddTask);
     byId("crm-cancel-task").addEventListener("click",()=>byId("crm-task-dialog").close());
     byId("crm-task-form").addEventListener("submit",e=>{
@@ -302,7 +363,7 @@
     ["crm-close-detail","crm-detail-done"].forEach(id=>byId(id).addEventListener("click",()=>byId("crm-detail-dialog").close()));
     renderRows();
     if(window.ClientFlowFollowups)window.ClientFlowFollowups.mount(byId("crm-followups-root"),customers);
-    renderRows();renderTasks();
+    renderRows();renderTasks();renderPipeline();
   }
   window.ClientFlowCRM={render,getDashboardSnapshot,openAddCustomer,openAddTask};
 })();
