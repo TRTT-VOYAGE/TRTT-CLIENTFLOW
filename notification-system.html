@@ -1,0 +1,333 @@
+<!-- =========================================================================
+     TRTT CLIENTFLOW DIAMOND EDITION — NOTIFICATION SYSTEM
+     (Follow-up & Business Alerts · In-App Local / Synced State)
+     Theme: #11152D | Gold (#FFD700) | Cyan (#38BDF8) | Pink (#F472B6)
+     ========================================================================= -->
+<style>
+  .ns-shell {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-top: 3px solid #FFD700;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 16px;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  .ns-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2C366B;
+    margin-bottom: 14px;
+  }
+  .ns-title { color: #FFD700; font-size: 1.05rem; font-weight: 800; }
+  .ns-sub { color: #94A3B8; font-size: 0.78rem; }
+  .ns-badge {
+    background: rgba(244, 114, 182, 0.18);
+    color: #F472B6;
+    border: 1px solid rgba(244, 114, 182, 0.4);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+
+  .ns-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .ns-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ns-tab {
+    background: #11152D;
+    color: #94A3B8;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ns-tab.active {
+    background: rgba(56, 189, 248, 0.15);
+    color: #38BDF8;
+    border-color: #38BDF8;
+  }
+  .ns-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ns-btn {
+    background: #FFD700;
+    color: #11152D;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ns-btn.ghost {
+    background: #11152D;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+  }
+
+  .ns-list { display: flex; flex-direction: column; gap: 8px; }
+  .ns-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    background: #11152D;
+    border: 1px solid #2C366B;
+    border-left: 4px solid #38BDF8;
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 0.82rem;
+  }
+  .ns-item.alert-followup { border-left-color: #F472B6; }
+  .ns-item.alert-business { border-left-color: #FFD700; }
+  .ns-item.alert-won      { border-left-color: #34D399; }
+  .ns-item.read { opacity: 0.6; }
+
+  .ns-item-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .ns-type {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 215, 0, 0.14);
+    color: #FFD700;
+  }
+  .ns-type.fu { background: rgba(244, 114, 182, 0.16); color: #F472B6; }
+  .ns-type.biz { background: rgba(56, 189, 248, 0.16); color: #38BDF8; }
+  .ns-type.won { background: rgba(52, 211, 153, 0.16); color: #34D399; }
+
+  .ns-meta { font-size: 0.72rem; color: #94A3B8; margin-top: 3px; }
+  .ns-msg { margin-top: 8px; font-size: 0.78rem; color: #34D399; font-weight: 700; min-height: 18px; }
+</style>
+
+<div class="ns-shell" id="notificationSystemModule">
+  <div class="ns-head">
+    <div>
+      <div class="ns-title">🔔 NOTIFICATION SYSTEM · FOLLOW-UP &amp; BUSINESS ALERTS</div>
+      <div class="ns-sub">ফলো-আপ রিমাইন্ডার, পাইপলাইন ও বিজনেস অ্যালার্ট সেন্টার (In-App Local / Synced State · External Push = TODO)</div>
+    </div>
+    <span class="ns-badge" id="nsUnreadBadge">0 unread alerts</span>
+  </div>
+
+  <div class="ns-toolbar">
+    <div class="ns-tabs">
+      <button type="button" class="ns-tab active" data-nsfilter="ALL">All Alerts</button>
+      <button type="button" class="ns-tab" data-nsfilter="followup">Follow-up</button>
+      <button type="button" class="ns-tab" data-nsfilter="business">Business Signal</button>
+      <button type="button" class="ns-tab" data-nsfilter="won">Closed Won</button>
+    </div>
+
+    <div class="ns-actions">
+      <button type="button" class="ns-btn" id="nsScanBtn">Scan Alerts</button>
+      <button type="button" class="ns-btn ghost" id="nsMarkAllBtn">Mark All Read</button>
+      <button type="button" class="ns-btn ghost" id="nsClearReadBtn">Clear Read</button>
+    </div>
+  </div>
+
+  <div class="ns-list" id="nsAlertsContainer"></div>
+  <div class="ns-msg" id="nsStatusMsg"></div>
+</div>
+
+<script>
+  (function () {
+    const NOTIF_KEY = "trtt_clientflow_notifications_v1";
+    let alertsStore = JSON.parse(localStorage.getItem(NOTIF_KEY) || "[]");
+    let activeFilter = "ALL";
+
+    function saveAlerts() {
+      localStorage.setItem(NOTIF_KEY, JSON.stringify(alertsStore.slice(0, 60)));
+    }
+
+    function readLeads() {
+      if (Array.isArray(window.leads) && window.leads.length) return window.leads;
+      const key = Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_leads_")) || "trtt_clientflow_leads_v5";
+      return JSON.parse(localStorage.getItem(key) || "[]");
+    }
+
+    function readTasks() {
+      if (Array.isArray(window.tasks) && window.tasks.length) return window.tasks;
+      const key = Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_tasks_")) || "trtt_clientflow_tasks_v5";
+      return JSON.parse(localStorage.getItem(key) || "[]");
+    }
+
+    function pushAlert(kind, tagText, title, detail, targetView) {
+      const exists = alertsStore.some(a => a.title === title && a.detail === detail && !a.read);
+      if (exists) return false;
+      alertsStore.unshift({
+        id: "AL-" + Date.now() + "-" + Math.floor(Math.random() * 999),
+        kind,
+        tagText,
+        title,
+        detail,
+        targetView: targetView || "dashView",
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        read: false
+      });
+      return true;
+    }
+
+    window.scanClientflowNotifications = function (showFeedback) {
+      const leads = readLeads();
+      const tasks = readTasks();
+      let added = 0;
+
+      const openTasks = tasks.filter(t => !t.done);
+      if (openTasks.length > 0) {
+        if (pushAlert(
+          "followup",
+          "FOLLOW-UP",
+          openTasks.length + "টি ফলো-আপ টাস্ক এখনো বাকি আছে",
+          "Next item: " + (openTasks[0].text || "Client check-in") + " (" + (openTasks[0].date || "Today") + ")",
+          "taskView"
+        )) added++;
+      }
+
+      const proposals = leads.filter(l => l.stage === "Proposal");
+      if (proposals.length > 0) {
+        if (pushAlert(
+          "business",
+          "PROPOSAL ALERT",
+          proposals.length + "টি ডিল Proposal ধাপে রয়েছে",
+          "High closing chance: " + proposals.map(p => p.name).slice(0, 3).join(", "),
+          "pipeView"
+        )) added++;
+      }
+
+      const wonDeals = leads.filter(l => l.stage === "Won");
+      if (wonDeals.length > 0) {
+        if (pushAlert(
+          "won",
+          "WON DEAL",
+          wonDeals.length + "টি ক্লায়েন্ট Deal Won হয়েছে",
+          "Recent Won: " + wonDeals[0].name + " (" + wonDeals[0].company + ")",
+          "crmView"
+        )) added++;
+      }
+
+      const intlDeals = leads.filter(l => l.segment === "International");
+      if (intlDeals.length > 0) {
+        if (pushAlert(
+          "business",
+          "INTL SIGNAL",
+          intlDeals.length + "টি International ক্লায়েন্ট প্রোফাইল সক্রিয়",
+          "Verify EUR/USD currency & timezone follow-up schedule.",
+          "crmView"
+        )) added++;
+      }
+
+      if (!alertsStore.length) {
+        pushAlert(
+          "business",
+          "SYSTEM READY",
+          "Notification Center প্রস্তুত",
+          "নতুন লিড বা টাস্ক যুক্ত হলে ফলো-আপ ও বিজনেস অ্যালার্ট এখানে দেখা যাবে।",
+          "dashView"
+        );
+      }
+
+      saveAlerts();
+      window.renderNotificationCenter();
+
+      if (showFeedback) {
+        document.getElementById("nsStatusMsg").textContent =
+          added > 0 ? (added + "টি নতুন অ্যালার্ট স্ক্যান করে যুক্ত হয়েছে।") : "বর্তমান ডেটা অনুযায়ী অ্যালার্টগুলো আপ-টু-ডেট আছে।";
+      }
+    };
+
+    window.renderNotificationCenter = function () {
+      const unreadCount = alertsStore.filter(a => !a.read).length;
+      document.getElementById("nsUnreadBadge").textContent = unreadCount + " unread alerts";
+
+      const visible = activeFilter === "ALL"
+        ? alertsStore
+        : alertsStore.filter(a => a.kind === activeFilter);
+
+      const box = document.getElementById("nsAlertsContainer");
+      box.innerHTML = visible.length
+        ? visible.map(item => {
+            const cls = item.kind === "followup" ? "alert-followup" : (item.kind === "won" ? "alert-won" : "alert-business");
+            const tagCls = item.kind === "followup" ? "fu" : (item.kind === "won" ? "won" : "biz");
+            return `
+              <div class="ns-item ${cls} ${item.read ? "read" : ""}">
+                <div>
+                  <div class="ns-item-head">
+                    <span class="ns-type ${tagCls}">${item.tagText}</span>
+                    <strong style="${item.read ? "text-decoration:line-through;" : ""}">${item.title}</strong>
+                  </div>
+                  <div style="color:#cbd5e1;font-size:0.79rem;">${item.detail}</div>
+                  <div class="ns-meta">Time: ${item.time} · Status: ${item.read ? "Read" : "Unread"}</div>
+                </div>
+                <div style="display:flex;gap:5px;flex-shrink:0;">
+                  <button type="button" class="ns-btn ghost" style="padding:4px 8px;font-size:0.72rem;" onclick="window.openAlertTarget('${item.id}')">Open</button>
+                  <button type="button" class="ns-btn ghost" style="padding:4px 8px;font-size:0.72rem;" onclick="window.toggleAlertRead('${item.id}')">${item.read ? "Unread" : "Read"}</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="ns-item" style="color:#94A3B8;">এই ফিল্টারে কোনো নোটিফিকেশন নেই।</div>`;
+    };
+
+    window.toggleAlertRead = function (id) {
+      alertsStore = alertsStore.map(a => a.id === id ? { ...a, read: !a.read } : a);
+      saveAlerts();
+      window.renderNotificationCenter();
+    };
+
+    window.openAlertTarget = function (id) {
+      const target = alertsStore.find(a => a.id === id);
+      if (!target) return;
+      alertsStore = alertsStore.map(a => a.id === id ? { ...a, read: true } : a);
+      saveAlerts();
+      window.renderNotificationCenter();
+      if (target.targetView && typeof window.switchView === "function") {
+        window.switchView(target.targetView);
+      }
+    };
+
+    document.querySelectorAll(".ns-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        activeFilter = tab.dataset.nsfilter;
+        document.querySelectorAll(".ns-tab").forEach(t => t.classList.toggle("active", t === tab));
+        window.renderNotificationCenter();
+      });
+    });
+
+    document.getElementById("nsScanBtn").addEventListener("click", () => {
+      window.scanClientflowNotifications(true);
+    });
+
+    document.getElementById("nsMarkAllBtn").addEventListener("click", () => {
+      alertsStore = alertsStore.map(a => ({ ...a, read: true }));
+      saveAlerts();
+      window.renderNotificationCenter();
+      document.getElementById("nsStatusMsg").textContent = "সব নোটিফিকেশন Read হিসেবে চিহ্নিত হয়েছে।";
+    });
+
+    document.getElementById("nsClearReadBtn").addEventListener("click", () => {
+      alertsStore = alertsStore.filter(a => !a.read);
+      saveAlerts();
+      window.renderNotificationCenter();
+      document.getElementById("nsStatusMsg").textContent = "পড়া হয়ে যাওয়া নোটিফিকেশনগুলো মুছে ফেলা হয়েছে।";
+    });
+
+    window.scanClientflowNotifications(false);
+  })();
+</script>
