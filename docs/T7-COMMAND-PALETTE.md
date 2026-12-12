@@ -15,7 +15,8 @@ Add a keyboard-first command surface so the Owner can find and switch between pr
 - Five zero-dependency command-filter tests.
 
 ## Verification
-- Automated command-filter tests: NOT RUN in this change.
+- node --test tests/command-palette.test.cjs: PASS 5/5 in an isolated local Node.js harness using the committed test and source contents.
+- command-palette.js syntax check: PASS.
 - Browser, keyboard and screen-reader interaction: NOT TESTED.
 - Mobile device testing: NOT TESTED.
 - No network calls, storage, backend, paid service, Actions or deployment added.

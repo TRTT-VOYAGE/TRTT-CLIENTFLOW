@@ -3,7 +3,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-const context = { window: {}, document: {}, Array, String };
+const context = {
+  window: {},
+  document: { readyState: "loading", addEventListener() {} },
+  Array,
+  String
+};
 vm.runInNewContext(fs.readFileSync("assets/js/command-palette.js", "utf8"), context, {
   filename: "assets/js/command-palette.js"
 });
