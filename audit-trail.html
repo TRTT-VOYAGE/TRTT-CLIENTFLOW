@@ -1,0 +1,274 @@
+<!-- =========================================================================
+     TRTT CLIENTFLOW DIAMOND EDITION — AUDIT TRAIL MODULE
+     (Who changed what & when · Local / Synced State)
+     Theme: #11152D | Gold (#FFD700) | Cyan (#38BDF8) | Pink (#F472B6)
+     ========================================================================= -->
+<style>
+  .at-shell {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-top: 3px solid #F472B6;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 16px;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  .at-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2C366B;
+    margin-bottom: 14px;
+  }
+  .at-title { color: #FFD700; font-size: 1.05rem; font-weight: 800; }
+  .at-sub { color: #94A3B8; font-size: 0.78rem; }
+
+  .at-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .at-input, .at-select {
+    background: #11152D;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+  }
+  .at-input { flex: 1; min-width: 190px; }
+  .at-btn {
+    background: #FFD700;
+    color: #11152D;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .at-btn.ghost {
+    background: #11152D;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+  }
+
+  .at-table-wrap { overflow-x: auto; max-height: 320px; overflow-y: auto; }
+  .at-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .at-table th, .at-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #2C366B;
+    text-align: left;
+  }
+  .at-table th {
+    background: #11152D;
+    color: #FFD700;
+    position: sticky;
+    top: 0;
+  }
+  .at-actor {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: rgba(56, 189, 248, 0.16);
+    color: #38BDF8;
+  }
+  .at-cat {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(244, 114, 182, 0.16);
+    color: #F472B6;
+  }
+  .at-note { margin-top: 8px; font-size: 0.76rem; color: #34D399; min-height: 18px; }
+</style>
+
+<div class="at-shell" id="auditTrailModule">
+  <div class="at-head">
+    <div>
+      <div class="at-title">📜 AUDIT TRAIL · কে কখন কী পরিবর্তন করেছে</div>
+      <div class="at-sub">পরিবর্তনের ইতিহাস, ইউজার/রোল, সময় ও বিস্তারিত লগ (Local / Session State · Backend Audit = Required for Immutable Log)</div>
+    </div>
+    <span style="font-size:0.75rem;color:#38BDF8;font-weight:700;" id="atCountBadge">0 entries</span>
+  </div>
+
+  <div class="at-controls">
+    <input id="atSearchInput" type="text" class="at-input" placeholder="কার্যকলাপ, ক্লায়েন্ট বা রোল দিয়ে খুঁজুন...">
+    <select id="atCatFilter" class="at-select">
+      <option value="ALL">All Categories</option>
+      <option value="Lead / Deal">Lead / Deal</option>
+      <option value="Task / Schedule">Task / Schedule</option>
+      <option value="Role / Access">Role / Access</option>
+      <option value="Manual Log">Manual Log</option>
+    </select>
+    <button type="button" class="at-btn" id="atAddManualBtn">+ Manual Entry</button>
+    <button type="button" class="at-btn ghost" id="atExportJsonBtn">Export Log</button>
+    <button type="button" class="at-btn ghost" id="atClearBtn">Clear Log</button>
+  </div>
+
+  <div class="at-table-wrap">
+    <table class="at-table">
+      <thead>
+        <tr>
+          <th>সময় (When)</th>
+          <th>কে (Who / Role)</th>
+          <th>ক্যাটাগরি</th>
+          <th>কী পরিবর্তন হয়েছে (What Changed)</th>
+        </tr>
+      </thead>
+      <tbody id="atTableBody"></tbody>
+    </table>
+  </div>
+  <div class="at-note" id="atStatusMsg"></div>
+</div>
+
+<script>
+  (function () {
+    const AUDIT_KEY = "trtt_clientflow_audit_trail_v1";
+    let auditLogs = JSON.parse(localStorage.getItem(AUDIT_KEY) || "null") || [
+      {
+        id: "AUD-INIT-1",
+        when: new Date().toLocaleString(),
+        who: "Admin (Workspace)",
+        category: "Role / Access",
+        detail: "Audit Trail module initialized for TRTT CLIENTFLOW — DIAMOND EDITION."
+      }
+    ];
+
+    function saveAudit() {
+      localStorage.setItem(AUDIT_KEY, JSON.stringify(auditLogs.slice(0, 150)));
+    }
+
+    function getCurrentActor() {
+      const role = typeof window.getClientflowRole === "function"
+        ? window.getClientflowRole()
+        : (localStorage.getItem("trtt_clientflow_active_role_v1") || "Admin");
+      return role + " (Local Session)";
+    }
+
+    window.recordClientflowAudit = function (category, detail, customActor) {
+      if (!detail) return;
+      const last = auditLogs[0];
+      if (last && last.detail === detail && last.category === category) return;
+
+      auditLogs.unshift({
+        id: "AUD-" + Date.now() + "-" + Math.floor(Math.random() * 999),
+        when: new Date().toLocaleString(),
+        who: customActor || getCurrentActor(),
+        category: category || "Manual Log",
+        detail
+      });
+      saveAudit();
+      window.renderAuditTrail();
+    };
+
+    window.renderAuditTrail = function () {
+      const q = (document.getElementById("atSearchInput").value || "").trim().toLowerCase();
+      const cat = document.getElementById("atCatFilter").value;
+
+      const filtered = auditLogs.filter(item => {
+        const catOk = cat === "ALL" || item.category === cat;
+        const textOk = !q ||
+          String(item.who || "").toLowerCase().includes(q) ||
+          String(item.category || "").toLowerCase().includes(q) ||
+          String(item.detail || "").toLowerCase().includes(q) ||
+          String(item.when || "").toLowerCase().includes(q);
+        return catOk && textOk;
+      });
+
+      document.getElementById("atCountBadge").textContent = filtered.length + " / " + auditLogs.length + " entries";
+
+      const tbody = document.getElementById("atTableBody");
+      tbody.innerHTML = filtered.length
+        ? filtered.map(row => `
+            <tr>
+              <td style="white-space:nowrap;color:#94A3B8;font-size:0.75rem;">${row.when}</td>
+              <td><span class="at-actor">${row.who}</span></td>
+              <td><span class="at-cat">${row.category}</span></td>
+              <td>${row.detail}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4" style="text-align:center;color:#94A3B8;">কোনো অডিট এন্ট্রি পাওয়া যায়নি।</td></tr>`;
+    };
+
+    document.getElementById("atSearchInput").addEventListener("input", window.renderAuditTrail);
+    document.getElementById("atCatFilter").addEventListener("change", window.renderAuditTrail);
+
+    document.getElementById("atAddManualBtn").addEventListener("click", () => {
+      const qVal = document.getElementById("atSearchInput").value.trim();
+      const noteText = qVal || "Manual audit checkpoint recorded by workspace user.";
+      window.recordClientflowAudit("Manual Log", noteText);
+      document.getElementById("atStatusMsg").textContent = "নতুন অডিট এন্ট্রি সংরক্ষিত হয়েছে।";
+    });
+
+    document.getElementById("atExportJsonBtn").addEventListener("click", () => {
+      if (typeof window.hasClientflowPermission === "function" && !window.hasClientflowPermission("export")) {
+        document.getElementById("atStatusMsg").textContent = "শুধুমাত্র Admin বা Manager রোল Audit Log এক্সপোর্ট করতে পারে।";
+        return;
+      }
+      const blob = new Blob([JSON.stringify(auditLogs, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "trtt-clientflow-audit-trail.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("atStatusMsg").textContent = "Audit Trail JSON ফাইল ডাউনলোড হয়েছে।";
+    });
+
+    document.getElementById("atClearBtn").addEventListener("click", () => {
+      if (typeof window.hasClientflowPermission === "function" && !window.hasClientflowPermission("admin")) {
+        document.getElementById("atStatusMsg").textContent = "শুধুমাত্র Admin রোল Audit Log ক্লিয়ার করতে পারে।";
+        return;
+      }
+      auditLogs = [{
+        id: "AUD-RESET-" + Date.now(),
+        when: new Date().toLocaleString(),
+        who: getCurrentActor(),
+        category: "Role / Access",
+        detail: "Audit log cleared by Admin."
+      }];
+      saveAudit();
+      window.renderAuditTrail();
+      document.getElementById("atStatusMsg").textContent = "Audit Log পরিষ্কার করা হয়েছে।";
+    });
+
+    // Automatic listeners for key actions across the app
+    document.getElementById("rpActiveRoleSelect")?.addEventListener("change", e => {
+      window.recordClientflowAudit("Role / Access", "Active role switched to " + e.target.value + ".", e.target.value + " (Local Session)");
+    });
+
+    document.getElementById("lqSubmitBtn")?.addEventListener("click", () => {
+      const leadName = document.getElementById("lqName")?.value.trim();
+      if (leadName) {
+        window.recordClientflowAudit("Lead / Deal", "Captured & qualified lead: " + leadName + ".");
+      }
+    });
+
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn.classList.contains("sp-save-opp")) {
+        const id = btn.dataset.id;
+        const st = document.querySelector(`.sp-stage-change[data-id="${id}"]`)?.value || "Updated";
+        window.recordClientflowAudit("Lead / Deal", "Updated opportunity [" + id + "] stage to " + st + ".");
+      } else if (btn.id === "ctAddBtn") {
+        const title = document.getElementById("ctTitle")?.value.trim();
+        if (title) window.recordClientflowAudit("Task / Schedule", "Scheduled item: " + title + ".");
+      } else if (btn.id === "waRunRulesBtn") {
+        window.recordClientflowAudit("Task / Schedule", "Executed automated workflow rules on current leads.");
+      }
+    });
+
+    window.renderAuditTrail();
+  })();
+</script>
