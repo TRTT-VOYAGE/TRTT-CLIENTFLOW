@@ -4,6 +4,7 @@
   let toastTimer;
   function notify(message){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2400)}
   function navigate(id){
+    document.documentElement.dataset.route=id;
     const route=window.CLIENTFLOW_ROUTES[id];
     if(!route){notify("This destination is not available yet.");return}
     document.querySelectorAll(".nav-link,.nav-child").forEach(el=>{el.classList.toggle("active",el.dataset.route===id);if(el.dataset.route===id)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")});
