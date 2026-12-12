@@ -21,7 +21,11 @@
 - TRTT-CLIENTFLOW remains independent from DR-DK-SAAS-NEW.
 
 ## Verification
-- Node test execution and syntax-check results are recorded in the PR after local verification.
+- `node --test tests/crm-followups.test.cjs`: **PASS 7/7** in an isolated local Node.js harness using the committed source and test contents.
+- `node --check assets/js/crm-followups.js`: **PASS**.
+- Browser, mobile-device and assistive-technology checks: **NOT TESTED**.
+- GitHub Actions: **NOT RUN**.
+- Deployment: **NOT PERFORMED**.
 - Browser, mobile-device and assistive-technology checks: NOT TESTED unless separately evidenced.
 - GitHub Actions: NOT RUN.
 - Deployment: NOT PERFORMED.
