@@ -6,3 +6,8 @@
 .command-hero .hero-copy h1,.command-hero .hero-copy p,.command-hero .hero-actions,.command-hero .hero-owner{position:relative;z-index:10}
 .universe-world-label{font-size:10px;opacity:.7;text-shadow:none}
 @media(max-width:760px){.command-hero{height:220px;min-height:220px;padding:24px 20px;grid-template-columns:1fr}.command-hero .hero-clock{display:none}}
+
+/* T-23: fail closed for legacy canvases outside the Home hero. */
+body > .trtt-universe-canvas,
+#crm-workspace-view .trtt-universe-canvas,
+#command-center[hidden] .trtt-universe-canvas{display:none!important}
