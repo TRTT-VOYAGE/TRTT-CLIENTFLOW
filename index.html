@@ -19,6 +19,7 @@
   <script src="assets/js/universe-graph.js" defer></script>
   <script src="assets/js/universe-scope.js?v=t23.1" defer></script>
   <script src="assets/js/trtt-universe.js?v=t23.1" defer></script>
+  <script src="assets/js/workspace-registry.js" defer></script>
   <script src="assets/js/navigation.js" defer></script>
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/live-session.js" defer></script>
@@ -43,7 +44,7 @@
         <span class="brand-mark">T</span>
         <span class="brand-copy"><strong>TRTT</strong><small>CLIENTFLOW</small></span>
       </a>
-      <div class="workspace-switch"><span class="workspace-dot"></span><span><small>OWNER WORKSPACE</small><strong>Diamond HQ</strong></span><span class="chevron">⌄</span></div>
+      <div class="workspace-switch-wrap"><button class="workspace-switch" id="workspace-switcher" type="button" aria-expanded="false" aria-controls="workspace-menu"><span class="workspace-dot" aria-hidden="true"></span><span><small id="workspace-product-label">TRTT CLIENTFLOW</small><strong id="workspace-current-label">Diamond HQ</strong></span><span class="chevron" aria-hidden="true">⌄</span></button><div class="workspace-menu" id="workspace-menu" role="menu" aria-label="Switch workspace" hidden></div></div>
       <div class="nav-caption">COMMAND</div>
       <nav id="primary-nav"></nav>
       <div class="sidebar-bottom">
