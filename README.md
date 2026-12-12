@@ -8,7 +8,7 @@
 
 **An independent TRTT-VOYAGE enterprise product.**
 
-TRTT-CLIENTFLOW is developed and released as a standalone product. It is not a skin, fork, module, deployment target, or runtime dependency of `DR-DK-SAAS-NEW`.
+TRTT-CLIENTFLOW is developed and released as a standalone product. It is not a skin, fork, module, deployment target, or runtime dependency of DR-DK-SAAS-NEW.
 
 ## Product direction
 
@@ -17,7 +17,7 @@ A premium, mobile-first business command experience with a distinctive TRTT desi
 ## Independence and cost rules
 
 - This repository is the sole source of truth for ClientFlow.
-- No runtime imports, shared database, deployment coupling, or release dependency on `DR-DK-SAAS-NEW`.
+- No runtime imports, shared database, deployment coupling, or release dependency on DR-DK-SAAS-NEW.
 - No copied third-party source without provenance, license, security, and Owner approval.
 - No paid service, external API, secret, or production integration without Owner approval.
 - No GitHub Actions workflow is required for the current static front-end.
@@ -26,6 +26,9 @@ A premium, mobile-first business command experience with a distinctive TRTT desi
 ## Current implementation
 
 - Responsive Diamond Command navigation and nested product menu.
+- CRM-driven Command Center pulse: customer, active-account, lead, open follow-up and overdue counts are derived from the current local CRM preview records—not hard-coded business KPIs.
+- Prioritized next-action queue with overdue work first, plus direct Open CRM, Add customer and Create follow-up actions.
+- Command-palette shortcuts for adding a customer and creating a follow-up.
 - Live local clock and elapsed browser-session timer.
 - In-session activity stream that records actual navigation events in this browser tab.
 - Explicit connection and implementation status: local front-end active; server, authentication and live business data not connected.
@@ -33,14 +36,14 @@ A premium, mobile-first business command experience with a distinctive TRTT desi
 - CRM follow-up command queue with due-date-derived overdue state, owner/priority, workflow transitions and session-only task creation.
 - Customer-profile interaction notes for Call, Email, Meeting and Note, with newest-first session timeline and safe text rendering; notes are not persisted or audit evidence.
 - Keyboard navigation, focus-visible styling, mobile drawer handling and reduced-motion support.
-- Zero-dependency Node.js tests for navigation, CRM filtering, session utilities and interaction-note validation.
+- Zero-dependency Node.js tests for navigation, CRM filtering, session utilities, interaction-note validation and dashboard summary calculations.
 
 ## Run locally
 
-Open `index.html` in a modern browser. No build step, package installation, API key, or network service is required.
+Open index.html in a modern browser. No build step, package installation, API key, or network service is required.
 
 ## Truthful status
 
-This is an interactive static front-end, **not a production SaaS backend**. The clock and activity feed are live only within the local browser session. CRM preview records, follow-up tasks and interaction notes are fictional or session-only and are not saved to a server or database. Authentication, authorization enforcement, tenant isolation, durable storage, audit persistence, billing, integrations, server-side business metrics, production deployment and monitoring are not implemented or verified.
+This is an interactive static front-end, **not a production SaaS backend**. The clock and activity feed are live only within the local browser session. CRM preview records, follow-up tasks and interaction notes are fictional or session-only and are not saved to a server or database. Dashboard counts are calculated from those same preview objects. Authentication, authorization enforcement, tenant isolation, durable storage, audit persistence, billing, integrations, server-side business metrics, production deployment and monitoring are not implemented or verified.
 
 **Owner:** ABU TAHER — TRTT-VOYAGE

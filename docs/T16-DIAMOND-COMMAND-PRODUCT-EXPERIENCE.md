@@ -13,7 +13,7 @@ Make the independent TRTT-CLIENTFLOW front-end easier to operate by turning the 
 - Add zero-dependency unit coverage for the dashboard summary model.
 
 ## Data truth
-All current CRM seed records are fictional. New customers, follow-ups, interaction notes and preference changes remain in browser memory and disappear when the page is reloaded. Dashboard counts are derived from those same local preview objects; they are not production customer metrics, persisted records or server analytics.
+All current CRM seed records are fictional. New customers, follow-ups, interaction notes and preference changes remain in browser memory and disappear when the page is reloaded. Dashboard counts are derived from those same local preview objects; they are not production customer metrics, persisted records or server analytics. An overdue task remains part of its underlying Open / In Progress count; it is not double-counted as an additional task.
 
 ## Boundaries
 - No backend, authentication, authorization, tenant isolation, database, external API, paid service, secret, CI workflow or deployment is introduced.
@@ -22,7 +22,9 @@ All current CRM seed records are fictional. New customers, follow-ups, interacti
 - Owner retains merge and deployment authority.
 
 ## Verification
-- Automated dashboard-model tests: recorded in the PR after local execution.
-- Existing Node.js test suite: recorded in the PR after local execution.
-- JavaScript syntax checks: recorded in the PR after local execution.
-- Browser, mobile-device, screen-reader and production integration checks remain manual / NOT TESTED unless separate evidence is added.
+- Dashboard summary unit tests: **PASS — 5/5** in a local Node.js v22.16.0 harness.
+- JavaScript syntax checks: **PASS — 5/5** changed JavaScript entry points (dashboard-model.js, dashboard.js, crm-workspace.js, app.js, command-palette.js).
+- Full pre-existing repository test suite: **NOT RUN**.
+- Browser, mobile-device, screen-reader and production integration checks: **NOT TESTED**.
+- GitHub Actions / CI: **NOT RUN**.
+- Production readiness: **NOT CLAIMED**.
