@@ -46,7 +46,7 @@
         link.hidden=!item.visibleChildren.includes(link.dataset.route);
       });
       if(item.expanded){parent.dataset.searchExpanded="true";parent.setAttribute("aria-expanded","true");children.hidden=false}
-      else if(!q&&parent.dataset.searchExpanded==="true"){parent.dataset.searchExpanded="";parent.setAttribute("aria-expanded","false");children.hidden=true}
+      else if(parent.dataset.searchExpanded==="true"){parent.dataset.searchExpanded="";parent.setAttribute("aria-expanded","false");children.hidden=true}
     });
     if(q&&!filtered.some(item=>item.visible))notify("No matching destination found.");
   }
