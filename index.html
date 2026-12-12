@@ -4,14 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11152d">
-  <meta name="description" content="TRTT ClientFlow — independent Diamond Command Experience">
+  <meta name="description" content="TRTT ClientFlow — an independent Diamond Command Experience for business workspaces.">
   <title>TRTT ClientFlow — Diamond Command</title>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/layout.css">
   <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/command-center.css">
   <link rel="stylesheet" href="assets/css/crm-workspace.css">
   <script src="assets/js/navigation.js" defer></script>
   <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/live-session.js" defer></script>
   <script src="assets/js/dashboard.js" defer></script>
   <script src="assets/js/crm-workspace.js" defer></script>
   <script src="assets/js/app.js" defer></script>
@@ -23,50 +25,32 @@
         <span class="brand-mark">T</span>
         <span class="brand-copy"><strong>TRTT</strong><small>CLIENTFLOW</small></span>
       </a>
-      <div class="workspace-switch"><span class="workspace-dot"></span><span><small>WORKSPACE</small><strong>Diamond HQ</strong></span><span class="chevron">⌄</span></div>
+      <div class="workspace-switch"><span class="workspace-dot"></span><span><small>OWNER WORKSPACE</small><strong>Diamond HQ</strong></span><span class="chevron">⌄</span></div>
       <div class="nav-caption">COMMAND</div>
       <nav id="primary-nav"></nav>
       <div class="sidebar-bottom">
-        <div class="owner-card"><span class="owner-avatar">AT</span><span><strong>Owner Workspace</strong><small>Local preview mode</small></span></div>
+        <div class="owner-card"><span class="owner-avatar">AT</span><span><strong>Owner Workspace</strong><small>Independent local session</small></span></div>
         <p class="sidebar-foot">BROTHERHOOD · VISION<br>INNOVATION · TRUTH</p>
       </div>
     </aside>
     <main class="main-area">
       <header class="topbar">
         <button class="icon-button mobile-menu" id="mobile-menu" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
-        <div class="breadcrumbs"><span>ClientFlow</span><b>/</b><strong id="page-crumb">Overview</strong></div>
+        <div class="breadcrumbs"><span>ClientFlow</span><b>/</b><strong id="page-crumb">Command Center</strong></div>
         <div class="top-actions">
-          <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Search workspace…" aria-label="Search workspace" aria-keyshortcuts="Control+K Meta+K"><kbd>⌘ K</kbd></label>
+          <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Find a workspace…" aria-label="Search workspace" aria-keyshortcuts="Control+K Meta+K"><kbd>⌘ K</kbd></label>
           <button class="icon-button" id="help-button" aria-label="Help">?</button>
           <button class="profile-button" id="profile-button" aria-label="Workspace profile">AT</button>
         </div>
       </header>
       <section class="page-content" id="page-content" tabindex="-1">
-        <div class="page-heading">
-          <div><p class="eyebrow">SATURDAY · COMMAND OVERVIEW</p><h1>Good afternoon, <span>Owner.</span></h1><p class="subheading">Your business command view, designed around clarity and control.</p></div>
-          <div class="heading-actions"><span class="preview-pill"><i></i> ILLUSTRATIVE PREVIEW DATA</span><button class="primary-button" id="quick-action">＋ Quick action</button></div>
-        </div>
-        <div class="notice"><span>◇</span><p><strong>Independent product workspace.</strong> ClientFlow runs from this repository; no SaaS Showroom runtime connection is configured.</p><button id="notice-dismiss" aria-label="Dismiss notice">×</button></div>
-        <div class="section-head"><div><h2>Business pulse</h2><p>High-level signals across your workspace</p></div><button class="quiet-button" id="range-button">Last 30 days⌄</button></div>
-        <div class="metric-grid" id="metric-grid"></div>
-        <div class="content-grid">
-          <section class="panel revenue-panel">
-            <div class="panel-head"><div><h2>Performance overview</h2><p>Illustrative activity trend · not connected to live accounts</p></div><span class="panel-menu">•••</span></div>
-            <div class="chart-summary"><strong>Workspace activity</strong><span class="trend-up">↗ 12.8% <small>sample trend</small></span></div>
-            <div class="chart-wrap"><div class="y-labels"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div><svg class="activity-chart" viewBox="0 0 720 210" role="img" aria-label="Illustrative rising activity chart"><defs><linearGradient id="area-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d6a542" stop-opacity=".24"/><stop offset="1" stop-color="#d6a542" stop-opacity="0"/></linearGradient></defs><path class="chart-area" d="M0 164 C42 154 52 132 95 142 S154 114 190 125 S245 93 285 112 S340 82 380 96 S435 65 475 83 S535 49 570 67 S630 32 670 48 S700 28 720 35 L720 210 L0 210Z"/><path class="chart-line" d="M0 164 C42 154 52 132 95 142 S154 114 190 125 S245 93 285 112 S340 82 380 96 S435 65 475 83 S535 49 570 67 S630 32 670 48 S700 28 720 35"/></svg></div>
-            <div class="chart-months"><span>01</span><span>05</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span></div>
-          </section>
-          <section class="panel actions-panel"><div class="panel-head"><div><h2>Priority signals</h2><p>Items requiring attention</p></div><span class="signal-count">03</span></div><div id="priority-list" class="priority-list"></div><button class="text-button" data-route="tasks">View all priorities <span>→</span></button></section>
-        </div>
-        <div class="section-head lower-head"><div><h2>Product workspaces</h2><p>Separate domains, one coherent experience</p></div><span class="section-meta">3 WORKSPACES</span></div>
-        <div class="product-grid" id="product-grid"></div>
-        <footer class="app-footer"><span>TRTT CLIENTFLOW <b>·</b> DIAMOND EDITION</span><span>Independent product · Preview data only</span></footer>
+        <div id="command-center" aria-label="Diamond Command Center"></div>
         <section id="crm-workspace-view" class="crm-workspace-view" hidden aria-label="ClientFlow CRM workspace"></section>
       </section>
     </main>
   </div>
   <div class="mobile-scrim" id="mobile-scrim" aria-hidden="true"></div>
-  <dialog class="action-dialog" id="action-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close">×</button><p class="eyebrow">QUICK ACTION</p><h2>Choose your next move</h2><p class="subheading">These are navigation shortcuts in the current front-end foundation.</p><div class="dialog-actions"><button value="crm" class="dialog-action">＋ Create customer <span>CRM →</span></button><button value="invoice" class="dialog-action">＋ Draft invoice <span>Invoice →</span></button><button value="tasks" class="dialog-action">＋ Add task <span>Command →</span></button></div></form></dialog>
+  <dialog class="action-dialog" id="action-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close">×</button><p class="eyebrow">COMMAND SHORTCUTS</p><h2>Choose your next move</h2><p class="subheading">Open a product workspace. Data connections are not configured.</p><div class="dialog-actions"><button value="crm" class="dialog-action">Open ClientFlow CRM <span>CRM →</span></button><button value="invoice" class="dialog-action">Open Smart Invoice <span>INVOICE →</span></button><button value="erp" class="dialog-action">Open Enterprise ERP <span>ERP →</span></button></div></form></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
