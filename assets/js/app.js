@@ -36,7 +36,8 @@
         if(link)link.hidden=!item.visible;
         return;
       }
-      const children=navRoot.querySelector(`.nav-children[id="children-${item.id}"]`);\n      const group=children&&children.parentElement;
+      const groupChildren=navRoot.querySelector(`.nav-children[id="children-${item.id}"]`);
+      const group=groupChildren&&groupChildren.parentElement;
       if(!group)return;
       const parent=group.querySelector(".nav-parent");
       const children=group.querySelector(".nav-children");
