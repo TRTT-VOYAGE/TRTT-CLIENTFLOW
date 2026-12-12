@@ -36,7 +36,7 @@
         if(link)link.hidden=!item.visible;
         return;
       }
-      const group=navRoot.querySelector(`.nav-group:has(#children-${item.id})`);
+      const children=navRoot.querySelector(`.nav-children[id="children-${item.id}"]`);\n      const group=children&&children.parentElement;
       if(!group)return;
       const parent=group.querySelector(".nav-parent");
       const children=group.querySelector(".nav-children");
