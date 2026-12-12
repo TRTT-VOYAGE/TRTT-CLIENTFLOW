@@ -20,5 +20,6 @@ Support customers who do not all read English. Bengali and English are first-cla
 - RTL languages are not included yet; direction metadata must be added before enabling Arabic or Urdu.
 
 ## Validation
+- Six focused preference tests are included in `tests/preferences.test.cjs`; execution: NOT RUN.
 - JavaScript syntax, browser rendering, screen-reader behaviour, mobile device QA and locale completeness: NOT TESTED.
 - GitHub Actions: NOT RUN. Deployment: NOT PERFORMED.
