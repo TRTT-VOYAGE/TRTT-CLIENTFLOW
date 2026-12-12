@@ -10,7 +10,7 @@
   function updateClock(){
     const now=new Date(),clock=$("#live-clock"),date=$("#live-date"),elapsed=$("#session-duration");
     if(clock)clock.textContent=window.CLIENTFLOW_SESSION.formatClock(now);
-    if(date)date.textContent=new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
+    if(date)date.textContent=new Intl.DateTimeFormat(window.ClientFlowI18n?window.ClientFlowI18n.localeTag():undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
     if(elapsed)elapsed.textContent=window.CLIENTFLOW_SESSION.formatElapsed(Date.now()-window.CLIENTFLOW_SESSION.startedAt);
   }
   function snapshot(){
@@ -22,7 +22,7 @@
     return model.nextActions.map(item=>{
       const stateClass=item.state.toLowerCase().replace(/\s+/g,"-");
       const due=new Date(item.dueAt);
-      const dueLabel=Number.isNaN(due.getTime())?"Due date unavailable":new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short"}).format(due);
+      const dueLabel=Number.isNaN(due.getTime())?"Due date unavailable":new Intl.DateTimeFormat(window.ClientFlowI18n?window.ClientFlowI18n.localeTag():undefined,{day:"numeric",month:"short"}).format(due);
       return '<li class="next-action"><span class="action-marker '+stateClass+'"></span><div class="next-action-copy"><strong>'+escape(item.title)+'</strong><small>'+escape(item.customerName)+' · '+escape(item.owner)+'</small></div><span class="action-meta"><b class="'+stateClass+'">'+escape(item.state)+'</b><small>'+escape(dueLabel)+'</small></span></li>';
     }).join("");
   }
