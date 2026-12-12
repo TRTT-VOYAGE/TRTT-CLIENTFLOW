@@ -7,7 +7,7 @@
     {id:"CF-1005",name:"Sundial Learning",contact:"Tania Sultana",email:"tania@example.test",phone:"+880 1700-000-105",type:"Organization",status:"Lead",owner:"A. Taher",updated:"3 days ago"},
     {id:"CF-1006",name:"Orchid Works",contact:"Samiul Haque",email:"samiul@example.test",phone:"+880 1700-000-106",type:"Company",status:"Active",owner:"Sales Team",updated:"4 days ago"}
   ];
-  const sampleTimeline = {
+  const defaultTimeline = {
     "CF-1001":[["Customer review","Relationship details reviewed by Sales Team."],["Follow-up planned","A sample check-in was added to the local preview."]],
     "CF-1002":[["New lead captured","A fictional enquiry entered the sample directory."],["Discovery planned","A sample discovery conversation is due."]],
     "CF-1003":[["Account check-in","A sample account review was recorded."]],
@@ -15,13 +15,17 @@
     "CF-1005":[["New enquiry","A fictional learning-services enquiry was added."]],
     "CF-1006":[["Service review","A sample service review was recorded."]]
   };
-  let customers = seed.map(item=>({...item,communicationPreferences:window.CLIENTFLOW_CRM_CONSENT.createDefaults()}));
-  let tasks = [];
+  const savedWorkspace = window.CLIENTFLOW_CRM_PERSISTENCE?.load();
+  let sampleTimeline = savedWorkspace?.timeline || defaultTimeline;
+  let customers = savedWorkspace?.customers || seed.map(item=>({...item,communicationPreferences:window.CLIENTFLOW_CRM_CONSENT.createDefaults()}));
+  let tasks = savedWorkspace?.tasks || [];
+  let audit = savedWorkspace?.audit || [];
+  let hasSavedState = Boolean(savedWorkspace);
   let query = "", status = "All", taskFilter = "All", activeCustomerId = null, segment = "all";
   const ops = window.CLIENTFLOW_CRM_OPERATIONS;
   const localDay = (offset,hour=16) => {const d=new Date();d.setHours(hour,0,0,0);d.setDate(d.getDate()+offset);return d.toISOString();};
   function seedTasks(){
-    if(tasks.length)return;
+    if(tasks.length || hasSavedState)return;
     tasks = [
       {id:"CF-T-001",customerId:"CF-1001",title:"Confirm revised quotation",owner:"Sales Team",dueAt:localDay(-1),status:"Open"},
       {id:"CF-T-002",customerId:"CF-1002",title:"Schedule discovery call",owner:"A. Taher",dueAt:localDay(0,20),status:"Open"},
@@ -89,6 +93,49 @@
     byId("crm-detail-dialog").showModal();
   }
   function toast(message){const node=byId("toast");if(!node)return;node.textContent=message;node.classList.add("show");}
+  function persistWorkspace(action,entity,recordId){
+    const persistence=window.CLIENTFLOW_CRM_PERSISTENCE;
+    if(!persistence)return false;
+    audit.unshift({id:"CF-AUD-"+Date.now()+"-"+Math.random().toString(16).slice(2),at:new Date().toISOString(),action,entity,recordId:String(recordId||"")});
+    audit=audit.slice(0,500);
+    const result=persistence.save({schemaVersion:persistence.VERSION,customers,tasks,timeline:sampleTimeline,audit});
+    if(!result.ok){toast("This browser could not save the CRM data. Export a backup before leaving this page.");return false;}
+    hasSavedState=true;
+    return true;
+  }
+  function downloadBackup(){
+    const persistence=window.CLIENTFLOW_CRM_PERSISTENCE;
+    const content=persistence&&persistence.exportJSON({schemaVersion:persistence.VERSION,customers,tasks,timeline:sampleTimeline,audit});
+    if(!content){toast("A valid CRM backup could not be created.");return;}
+    const blob=new Blob([content],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+    link.href=url;link.download="trtt-clientflow-backup-"+new Date().toISOString().slice(0,10)+".json";link.hidden=true;
+    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    toast("ClientFlow JSON backup exported from this browser.");
+  }
+  async function importBackup(file){
+    const persistence=window.CLIENTFLOW_CRM_PERSISTENCE;
+    if(!persistence){toast("Backup restore is unavailable.");return;}
+    let incoming;
+    try{incoming=persistence.normalizeSnapshot(JSON.parse(await file.text()));}
+    catch{toast("The selected file is not valid JSON.");return;}
+    if(!incoming){toast("Backup rejected: schema or record validation failed.");return;}
+    const customerIds=new Set(customers.map(item=>item.id)),taskIds=new Set(tasks.map(item=>item.id));
+    let addedCustomers=0,addedTasks=0;
+    incoming.customers.forEach(item=>{if(!customerIds.has(item.id)){customers.push(item);customerIds.add(item.id);addedCustomers++;}});
+    incoming.tasks.forEach(item=>{if(!taskIds.has(item.id)&&(!item.customerId||customerIds.has(item.customerId))){tasks.push(item);taskIds.add(item.id);addedTasks++;}});
+    Object.entries(incoming.timeline).forEach(([customerId,entries])=>{
+      if(!customerIds.has(customerId))return;
+      const current=sampleTimeline[customerId]||[];
+      const seen=new Set(current.map(entry=>JSON.stringify(entry)));
+      sampleTimeline[customerId]=[...current,...entries.filter(entry=>!seen.has(JSON.stringify(entry)))].slice(0,100);
+    });
+    const auditIds=new Set(audit.map(item=>item.id));
+    incoming.audit.forEach(item=>{if(!auditIds.has(item.id)){audit.push(item);auditIds.add(item.id);}});
+    audit=audit.slice(-500);
+    persistWorkspace("import","workspace","merge");
+    renderRows();renderTasks();
+    toast("Backup merged: "+addedCustomers+" customers and "+addedTasks+" follow-ups added. Existing IDs were preserved.");
+  }
   function formatDue(value){const date=new Date(value);return Number.isNaN(date.getTime())?"Invalid due date":new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}).format(date);}
   function renderTasks(){
     const root=byId("crm-task-list"),now=Date.now(),rows=ops.filter(tasks,taskFilter,now),counts=ops.summary(tasks,now);
@@ -137,11 +184,12 @@
   function render(){
     const root=byId("crm-workspace-view");if(!root)return;
     seedTasks();
+    if(!hasSavedState)persistWorkspace("initialize","workspace","local-preview");
     root.innerHTML=`
       <div class="crm-workspace">
-        <div class="page-heading"><div><p class="eyebrow">CUSTOMER RELATIONSHIP MANAGEMENT</p><h1>ClientFlow <span>CRM.</span></h1><p class="subheading">A focused view of relationships, ownership and next actions.</p></div><span class="preview-pill"><i></i> LOCAL PREVIEW DATA</span></div>
-        <div class="crm-demo-note"><span>◇</span><div><strong>Preview workspace only.</strong> Records below are fictional sample data. Changes remain in this browser session and are not saved to a server or database.</div></div>
-        <div class="crm-toolbar"><div class="crm-toolbar-copy"><h2>Customer directory</h2><p>Find the relationship, understand its status, and see who owns the next step.</p></div><div class="crm-actions"><label class="sr-only" for="crm-search">Search customers</label><input id="crm-search" class="crm-search" type="search" placeholder="Search name, contact or ID…"><label class="sr-only" for="crm-status">Filter by status</label><select id="crm-status" class="crm-filter"><option>All</option><option>Active</option><option>Lead</option><option>Inactive</option></select><button id="crm-export" class="crm-secondary" type="button" aria-label="Export filtered customer records as CSV">↓ Export CSV</button><button id="crm-add" class="crm-primary" type="button">＋ Add customer</button></div></div>
+        <div class="page-heading"><div><p class="eyebrow">CUSTOMER RELATIONSHIP MANAGEMENT</p><h1>ClientFlow <span>CRM.</span></h1><p class="subheading">A focused view of relationships, ownership and next actions.</p></div><span class="preview-pill"><i></i> LOCAL DEVICE STORAGE</span></div>
+        <div class="crm-demo-note"><span>◇</span><div><strong>Browser-local workspace.</strong> Changes are saved on this device in browser storage; there is no login, cloud sync, multi-user access or server backup. Initial sample records are fictional. Do not enter sensitive customer information.</div></div>
+        <div class="crm-toolbar"><div class="crm-toolbar-copy"><h2>Customer directory</h2><p>Find the relationship, understand its status, and see who owns the next step.</p></div><div class="crm-actions"><label class="sr-only" for="crm-search">Search customers</label><input id="crm-search" class="crm-search" type="search" placeholder="Search name, contact or ID…"><label class="sr-only" for="crm-status">Filter by status</label><select id="crm-status" class="crm-filter"><option>All</option><option>Active</option><option>Lead</option><option>Inactive</option></select><button id="crm-export" class="crm-secondary" type="button" aria-label="Export filtered customer records as CSV">↓ Export CSV</button><button id="crm-backup" class="crm-secondary" type="button">↓ Backup JSON</button><button id="crm-import-trigger" class="crm-secondary" type="button">↑ Import JSON</button><input id="crm-import-file" type="file" accept="application/json" hidden aria-label="Choose a ClientFlow JSON backup"><button id="crm-add" class="crm-primary" type="button">＋ Add customer</button></div></div>
         <div class="crm-segment-bar" id="crm-segment-bar" role="group" aria-label="Customer quick segments">
           <span class="crm-segment-label">QUICK SEGMENTS</span>
           <button type="button" class="crm-segment" data-crm-segment="all" aria-pressed="true">All customers <b data-segment-count>0</b></button>
@@ -161,8 +209,8 @@
         <div class="crm-table-wrap"><table class="crm-table"><thead><tr><th>Customer</th><th>Primary contact</th><th>Email</th><th>Status</th><th>Owner</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="crm-customer-rows"></tbody></table><div id="crm-empty" class="crm-empty" hidden>No customers match this search. Try another term or status.</div></div>
         <div id="crm-followups-root"></div>
       </div>
-      <dialog class="crm-dialog" id="crm-add-dialog"><form id="crm-add-form" class="crm-form"><h3>Add a customer</h3><p>Creates a temporary preview record only; nothing is sent to a server.</p><label>Customer or organization name<input name="name" required maxlength="80" autocomplete="organization"></label><label>Primary contact<input name="contact" required maxlength="80" autocomplete="name"></label><label>Email address<input name="email" type="email" required maxlength="120" autocomplete="email"></label><label>Phone (optional)<input name="phone" type="tel" maxlength="32" autocomplete="tel"></label><label>Relationship status<select name="status"><option>Lead</option><option>Active</option><option>Inactive</option></select></label><div class="crm-form-actions"><button type="button" class="crm-secondary" id="crm-cancel-add">Cancel</button><button type="submit" class="crm-primary">Add preview record</button></div></form></dialog>
-      <dialog class="crm-dialog" id="crm-task-dialog"><form id="crm-task-form" class="crm-form"><h3>Create a follow-up</h3><p>Assign a next action to a sample customer. This task stays in this browser session only.</p><label>Customer<select name="customerId" required id="crm-task-customer"></select></label><label>Follow-up title<input name="title" required maxlength="100" placeholder="e.g. Confirm the proposal"></label><label>Owner<input name="owner" required maxlength="60" value="Unassigned"></label><label>Due date<input name="dueDate" type="date" required></label><div class="crm-form-actions"><button type="button" class="crm-secondary" id="crm-cancel-task">Cancel</button><button type="submit" class="crm-primary">Create preview task</button></div></form></dialog>
+      <dialog class="crm-dialog" id="crm-add-dialog"><form id="crm-add-form" class="crm-form"><h3>Add a customer</h3><p>Saves to this browser only; nothing is sent to a server.</p><label>Customer or organization name<input name="name" required maxlength="80" autocomplete="organization"></label><label>Primary contact<input name="contact" required maxlength="80" autocomplete="name"></label><label>Email address<input name="email" type="email" required maxlength="120" autocomplete="email"></label><label>Phone (optional)<input name="phone" type="tel" maxlength="32" autocomplete="tel"></label><label>Relationship status<select name="status"><option>Lead</option><option>Active</option><option>Inactive</option></select></label><div class="crm-form-actions"><button type="button" class="crm-secondary" id="crm-cancel-add">Cancel</button><button type="submit" class="crm-primary">Add preview record</button></div></form></dialog>
+      <dialog class="crm-dialog" id="crm-task-dialog"><form id="crm-task-form" class="crm-form"><h3>Create a follow-up</h3><p>Assign a next action to a customer. This task is saved in this browser only.</p><label>Customer<select name="customerId" required id="crm-task-customer"></select></label><label>Follow-up title<input name="title" required maxlength="100" placeholder="e.g. Confirm the proposal"></label><label>Owner<input name="owner" required maxlength="60" value="Unassigned"></label><label>Due date<input name="dueDate" type="date" required></label><div class="crm-form-actions"><button type="button" class="crm-secondary" id="crm-cancel-task">Cancel</button><button type="submit" class="crm-primary">Create preview task</button></div></form></dialog>
       <dialog class="crm-dialog" id="crm-detail-dialog"><button type="button" class="dialog-close" id="crm-close-detail" aria-label="Close customer details">×</button><p class="eyebrow">CUSTOMER PROFILE</p><h3 id="crm-detail-title">Customer</h3><p id="crm-detail-id"></p><div class="crm-detail-grid"><div class="crm-detail-item"><small>Primary contact</small><strong id="crm-detail-contact"></strong></div><div class="crm-detail-item"><small>Email</small><strong id="crm-detail-email"></strong></div><div class="crm-detail-item"><small>Phone</small><strong id="crm-detail-phone"></strong></div><div class="crm-detail-item"><small>Status</small><strong id="crm-detail-status"></strong></div><div class="crm-detail-item"><small>Record owner</small><strong id="crm-detail-owner"></strong></div><div class="crm-detail-item"><small>Last updated</small><strong id="crm-detail-updated"></strong></div></div><section class="crm-privacy-panel" aria-labelledby="crm-privacy-title"><p class="eyebrow">PRIVACY PREFERENCES</p><h4 id="crm-privacy-title">Communication preferences</h4><p class="crm-local-note">Session-only preview. “Granted” here is not legal consent evidence.</p><form id="crm-consent-form" class="crm-consent-form"><label>Email marketing<select id="crm-consent-email" name="emailMarketing"><option value="unknown">Not recorded</option><option value="granted">Granted · preview only</option><option value="withdrawn">Withdrawn · preview only</option></select></label><label>SMS marketing<select id="crm-consent-sms" name="smsMarketing"><option value="unknown">Not recorded</option><option value="granted">Granted · preview only</option><option value="withdrawn">Withdrawn · preview only</option></select></label><div id="crm-consent-updated" class="crm-local-note" role="status" aria-live="polite">No preview preference changes recorded.</div><div class="crm-form-actions"><button type="submit" class="crm-primary">Save preview preferences</button></div></form></section><section class="crm-profile-timeline"><p class="eyebrow">RELATIONSHIP HISTORY</p><h4>Interaction timeline</h4><p class="crm-local-note">Illustrative sample events · not an audit log</p><ol id="crm-detail-timeline" class="crm-timeline"></ol></section><button type="button" class="crm-secondary" id="crm-detail-done">Close profile</button></dialog>`;
     byId("crm-search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderRows();});
     byId("crm-status").addEventListener("change",e=>{status=e.target.value;renderRows();});
@@ -176,6 +224,14 @@
       const date=new Date(),stamp=[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
       link.href=url;link.download="trtt-clientflow-customers-"+stamp+".csv";link.hidden=true;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
       toast("Exported "+rows.length+" current preview record(s).");
+    });
+    byId("crm-backup").addEventListener("click",downloadBackup);
+    byId("crm-import-trigger").addEventListener("click",()=>byId("crm-import-file").click());
+    byId("crm-import-file").addEventListener("change",async event=>{
+      const file=event.target.files&&event.target.files[0];
+      if(!file)return;
+      await importBackup(file);
+      event.target.value="";
     });
     byId("crm-cancel-add").addEventListener("click",()=>byId("crm-add-dialog").close());
     byId("crm-add-form").addEventListener("submit",e=>{
@@ -192,7 +248,8 @@
       }
       const id="CF-"+String(1001+customers.length).padStart(4,"0");
       customers.unshift({id,name,contact,email,phone:phone||"Not provided",type:"Company",status:String(values.get("status")),owner:"Unassigned",updated:"Just now",communicationPreferences:window.CLIENTFLOW_CRM_CONSENT.createDefaults()});
-      sampleTimeline[id]=[["Customer created","A preview customer was added in this browser session."]];
+      sampleTimeline[id]=[["Customer created","A customer record was added in this browser-local workspace."]];
+      persistWorkspace("create","customer",id);
       form.reset();byId("crm-add-dialog").close();query="";status="All";segment="all";byId("crm-search").value="";byId("crm-status").value="All";renderRows();toast("Preview customer added in this session.");
     });
     byId("crm-consent-form").addEventListener("submit",e=>{
@@ -208,14 +265,17 @@
       sampleTimeline[customer.id]=[["Preview preferences updated",summary],...(sampleTimeline[customer.id]||[])].slice(0,20);
       byId("crm-consent-updated").textContent="Preview updated "+new Date(result.preferences.updatedAt).toLocaleString();
       showTimeline(customer.id);
-      toast("Preview preferences updated in this browser session.");
+      persistWorkspace("update","communication-preferences",customer.id);
+      toast("Preferences saved in this browser.");
     });
     byId("crm-add-task").addEventListener("click",openAddTask);
     byId("crm-cancel-task").addEventListener("click",()=>byId("crm-task-dialog").close());
     byId("crm-task-form").addEventListener("submit",e=>{
       e.preventDefault();const values=new FormData(e.currentTarget),title=String(values.get("title")||"").trim(),owner=String(values.get("owner")||"").trim(),dueDate=String(values.get("dueDate")||"");
       if(!title||!owner||!dueDate||!customers.some(c=>c.id===values.get("customerId")))return;
-      tasks.unshift({id:"CF-T-"+String(Date.now()),customerId:String(values.get("customerId")),title,owner,dueAt:new Date(dueDate+"T23:59:59").toISOString(),status:"Open"});
+      const taskId="CF-T-"+String(Date.now());
+      tasks.unshift({id:taskId,customerId:String(values.get("customerId")),title,owner,dueAt:new Date(dueDate+"T23:59:59").toISOString(),status:"Open"});
+      persistWorkspace("create","follow-up",taskId);
       e.currentTarget.reset();byId("crm-task-dialog").close();renderTasks();toast("Preview follow-up created in this session.");
     });
     byId("crm-task-filter").addEventListener("change",e=>{taskFilter=e.target.value;renderTasks();});
@@ -225,6 +285,7 @@
       if(button.dataset.taskAction==="start"&&task.status==="Open")task.status="In Progress";
       else if(button.dataset.taskAction==="done")task.status="Done";
       else if(button.dataset.taskAction==="cancel")task.status="Cancelled";
+      persistWorkspace("update","follow-up",task.id);
       renderTasks();
     });
     byId("crm-customer-rows").addEventListener("click",e=>{const button=e.target.closest("[data-customer-id]");if(button)showDetail(button.dataset.customerId);});
