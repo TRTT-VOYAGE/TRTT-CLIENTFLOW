@@ -1,0 +1,249 @@
+<!-- =========================================================================
+     TRTT CLIENTFLOW DIAMOND EDITION — API ARCHITECTURE & FUTURE INTEGRATIONS
+     (Integration Blueprint, Endpoint Contracts & Local Readiness Tester)
+     Theme: #11152D | Gold (#FFD700) | Cyan (#38BDF8) | Pink (#F472B6)
+     ========================================================================= -->
+<style>
+  .ap-shell {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-top: 3px solid #38BDF8;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 16px;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  .ap-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2C366B;
+    margin-bottom: 14px;
+  }
+  .ap-title { color: #FFD700; font-size: 1.05rem; font-weight: 800; }
+  .ap-sub { color: #94A3B8; font-size: 0.78rem; }
+
+  .ap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .ap-card {
+    background: #11152D;
+    border: 1px solid #2C366B;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ap-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .ap-name { font-weight: 800; font-size: 0.88rem; color: #38BDF8; }
+  .ap-status {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .ap-st-ready { background: rgba(52, 211, 153, 0.16); color: #34D399; }
+  .ap-st-todo  { background: rgba(244, 114, 182, 0.16); color: #F472B6; }
+  .ap-desc { font-size: 0.78rem; color: #cbd5e1; line-height: 1.5; }
+  .ap-route {
+    font-family: monospace;
+    font-size: 0.72rem;
+    color: #FFD700;
+    background: #181E3E;
+    padding: 5px 7px;
+    border-radius: 6px;
+    border: 1px solid #2C366B;
+  }
+  .ap-btn {
+    background: #181E3E;
+    color: #38BDF8;
+    border: 1px solid #2C366B;
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    align-self: flex-start;
+  }
+  .ap-btn.gold { background: #FFD700; color: #11152D; border-color: #FFD700; }
+
+  .ap-preview-box {
+    background: #11152D;
+    border: 1px solid #2C366B;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .ap-preview-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #FFD700;
+  }
+  .ap-code {
+    background: #0B0E20;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 0.74rem;
+    color: #34D399;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.5;
+  }
+</style>
+
+<div class="ap-shell" id="apiArchitectureModule">
+  <div class="ap-head">
+    <div>
+      <div class="ap-title">🔌 API ARCHITECTURE · ভবিষ্যৎ INTEGRATIONS</div>
+      <div class="ap-sub">Supabase / REST Contract, Webhook Payload Preview ও Integration Readiness Checker (Blueprint Only)</div>
+    </div>
+    <span style="font-size:0.75rem;color:#FFD700;font-weight:700;">T-51–60 · Truth Gate Compliant</span>
+  </div>
+
+  <div class="ap-grid" id="apIntegrationsGrid"></div>
+
+  <div class="ap-preview-box">
+    <div class="ap-preview-head">
+      <span id="apPayloadTitle">Sample Integration Contract / Payload</span>
+      <button type="button" class="ap-btn gold" id="apCopyPayloadBtn">Copy Payload</button>
+    </div>
+    <div class="ap-code" id="apPayloadCode">Select an integration card to inspect its sample contract.</div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const INTEGRATIONS = [
+      {
+        id: "supabase_rest",
+        name: "Supabase / PostgreSQL",
+        statusClass: "ap-st-ready",
+        statusText: "CLIENT READY",
+        desc: "ওয়ার্কস্পেস, লিড ও টাস্কের জন্য Auth ও REST/RLS টেবিল সিঙ্ক কাঠামো (URL/Key ও SQL স্কিমা প্রয়োজন)।",
+        route: "REST /rest/v1/cf_leads",
+        sample: {
+          integration: "supabase_postgres",
+          mode: "client_config_required",
+          table: "cf_leads",
+          columns: ["id", "workspace_id", "full_name", "company", "deal_value_bdt", "stage", "next_followup"]
+        }
+      },
+      {
+        id: "billing_gateway",
+        name: "Subscription Billing (BDT/EUR)",
+        statusClass: "ap-st-todo",
+        statusText: "GATEWAY = TODO",
+        desc: "BD SME / Diamond Growth / Sovereign Enterprise প্ল্যানের জন্য ভবিষ্যৎ পেমেন্ট ও Webhook ইন্টিগ্রেশন।",
+        route: "POST /webhooks/billing/subscription",
+        sample: {
+          integration: "subscription_billing_draft",
+          status: "live_gateway_not_connected",
+          supported_currencies: ["BDT", "EUR", "USD"],
+          event: "subscription.plan_selected"
+        }
+      },
+      {
+        id: "messaging_alerts",
+        name: "WhatsApp / Email Alerts",
+        statusClass: "ap-st-todo",
+        statusText: "CONNECTOR = TODO",
+        desc: "ফলো-আপ ও প্রপোজাল অ্যালার্টের জন্য ভবিষ্যৎ নোটিফিকেশন ডেলিভারি কানেক্টর (ব্যাকএন্ড/API কী প্রয়োজন)।",
+        route: "POST /api/v1/alerts/dispatch",
+        sample: {
+          integration: "alert_dispatch_future",
+          status: "in_app_only_currently",
+          channels: ["whatsapp_business_api", "transactional_email"],
+          payload_fields: ["client_name", "stage", "followup_note"]
+        }
+      },
+      {
+        id: "calendar_sync",
+        name: "Calendar & Meeting Sync",
+        statusClass: "ap-st-todo",
+        statusText: "SYNC = TODO",
+        desc: "শিডিউল করা কল ও ডেমো ইভেন্টগুলো বাহ্যিক ক্যালেন্ডারে সিঙ্ক করার ভবিষ্যৎ API চুক্তি।",
+        route: "POST /api/v1/calendar/events",
+        sample: {
+          integration: "calendar_event_future",
+          status: "local_schedule_active",
+          fields: ["title", "client_name", "date", "time", "type"]
+        }
+      }
+    ];
+
+    let selectedId = INTEGRATIONS[0].id;
+
+    function renderIntegrations() {
+      const grid = document.getElementById("apIntegrationsGrid");
+      grid.innerHTML = INTEGRATIONS.map(item => `
+        <div class="ap-card">
+          <div>
+            <div class="ap-card-top">
+              <span class="ap-name">${item.name}</span>
+              <span class="ap-status ${item.statusClass}">${item.statusText}</span>
+            </div>
+            <p class="ap-desc" style="margin-top:8px;">${item.desc}</p>
+          </div>
+          <div>
+            <div class="ap-route" style="margin-bottom:8px;">${item.route}</div>
+            <button type="button" class="ap-btn ${selectedId === item.id ? "gold" : ""}" data-apid="${item.id}">
+              ${selectedId === item.id ? "Inspecting Contract" : "Inspect Contract"}
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      grid.querySelectorAll(".ap-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedId = btn.dataset.apid;
+          renderIntegrations();
+          renderPayload();
+        });
+      });
+    }
+
+    function renderPayload() {
+      const target = INTEGRATIONS.find(x => x.id === selectedId) || INTEGRATIONS[0];
+      const liveLeadsCount = Array.isArray(window.leads) ? window.leads.length : 0;
+      const fullPreview = {
+        ...target.sample,
+        local_context: {
+          active_leads_in_memory: liveLeadsCount,
+          verified_live_external_call: false
+        }
+      };
+      document.getElementById("apPayloadTitle").textContent = "Contract: " + target.name + " (" + target.route + ")";
+      document.getElementById("apPayloadCode").textContent = JSON.stringify(fullPreview, null, 2);
+    }
+
+    document.getElementById("apCopyPayloadBtn").addEventListener("click", () => {
+      const txt = document.getElementById("apPayloadCode").textContent || "";
+      navigator.clipboard?.writeText(txt);
+      if (typeof window.recordClientflowAudit === "function") {
+        window.recordClientflowAudit("Manual Log", "Copied API integration contract for " + selectedId + ".");
+      }
+    });
+
+    renderIntegrations();
+    renderPayload();
+  })();
+</script>
