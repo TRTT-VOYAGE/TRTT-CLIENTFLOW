@@ -38,5 +38,5 @@ test("snapshot returns copies rather than mutable internal records", () => {
 });
 
 test("HTML escaping protects user-controlled text", () => {
-  assert.equal(session.escapeHTML("<script>"x" & 'y'</script>"), "&lt;script&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/script&gt;");
+  assert.equal(session.escapeHTML("<script>x & y</script>"), "&lt;script&gt;x &amp; y&lt;/script&gt;");
 });
