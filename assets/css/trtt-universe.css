@@ -1,7 +1,8 @@
-/* T-21 — keep the universe as a quiet background sky, never a foreground layer. */
-.app-shell{position:relative;z-index:1;isolation:isolate}
-.trtt-universe-canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.55;contain:strict;mask-image:linear-gradient(to bottom,#000 0%,#000 58%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 58%,transparent 100%)}
-@media(max-width:700px){
-  .trtt-universe-canvas{mask-image:linear-gradient(to bottom,#000 0px,#000 150px,transparent 220px);-webkit-mask-image:linear-gradient(to bottom,#000 0px,#000 150px,transparent 220px)}
-}
-@media(prefers-reduced-motion:reduce){.trtt-universe-canvas{opacity:.4}}
+/* T-22 — the Universe belongs only to the home hero. */
+.command-hero{position:relative;isolation:isolate;overflow:hidden;min-height:320px;height:320px}
+.trtt-universe-canvas{position:absolute;inset:0;z-index:0;width:100%;height:100%;opacity:.45;pointer-events:none;contain:strict}
+.command-hero:before{z-index:0;pointer-events:none}
+.command-hero .hero-copy,.command-hero .hero-clock{position:relative;z-index:10}
+.command-hero .hero-copy h1,.command-hero .hero-copy p,.command-hero .hero-actions,.command-hero .hero-owner{position:relative;z-index:10}
+.universe-world-label{font-size:10px;opacity:.7;text-shadow:none}
+@media(max-width:760px){.command-hero{height:220px;min-height:220px;padding:24px 20px;grid-template-columns:1fr}.command-hero .hero-clock{display:none}}
