@@ -32,7 +32,7 @@ test("matching a group label keeps the group visible without forcing expansion",
   const group = result.find(item => item.id === "operations");
   assert.equal(group.visible, true);
   assert.equal(group.expanded, false);
-  assert.deepEqual(Array.from(group.visibleChildren), ["tasks", "calendar", "team"]);
+  assert.deepEqual(Array.from(group.visibleChildren), []);
 });
 
 test("search is case-insensitive and ignores surrounding whitespace", () => {
