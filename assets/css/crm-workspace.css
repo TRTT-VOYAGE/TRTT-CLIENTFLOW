@@ -49,3 +49,13 @@
 .crm-consent-form [role="status"]{grid-column:1/-1;line-height:1.5}
 .crm-consent-form .crm-form-actions{grid-column:1/-1}
 @media(max-width:420px){.crm-consent-form{grid-template-columns:1fr}}
+
+/* T-12 — accessible CRM quick segments */
+.crm-segment-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 0}
+.crm-segment-label{margin-right:4px;color:var(--subtle);font-size:8px;font-weight:800;letter-spacing:.12em}
+.crm-segment{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);font:inherit;font-size:10px;cursor:pointer;transition:border-color .15s ease,background .15s ease,color .15s ease}
+.crm-segment b{display:inline-grid;min-width:18px;height:18px;place-items:center;padding:0 4px;border-radius:6px;background:#ffffff0b;color:var(--subtle);font-size:9px;font-variant-numeric:tabular-nums}
+.crm-segment[aria-pressed="true"]{border-color:#d6a54288;background:#d6a54214;color:var(--gold-soft)}
+.crm-segment[aria-pressed="true"] b{background:#d6a54222;color:var(--gold-soft)}
+.crm-segment:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media(max-width:520px){.crm-segment-bar{align-items:stretch}.crm-segment-label{width:100%}.crm-segment{flex:1;justify-content:space-between}}

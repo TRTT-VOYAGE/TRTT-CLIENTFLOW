@@ -17,7 +17,7 @@
   };
   let customers = seed.map(item=>({...item,communicationPreferences:window.CLIENTFLOW_CRM_CONSENT.createDefaults()}));
   let tasks = [];
-  let query = "", status = "All", taskFilter = "All", activeCustomerId = null;
+  let query = "", status = "All", taskFilter = "All", activeCustomerId = null, segment = "all";
   const ops = window.CLIENTFLOW_CRM_OPERATIONS;
   const localDay = (offset,hour=16) => {const d=new Date();d.setHours(hour,0,0,0);d.setDate(d.getDate()+offset);return d.toISOString();};
   function seedTasks(){
@@ -38,7 +38,7 @@
   const byId = id => document.getElementById(id);
   const el = (tag, cls, value) => {const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node;};
   const initials = name => name.split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase();
-  function visible(){return window.CLIENTFLOW_CRM_FILTER(customers,query,status);}
+  function visible(){return window.CLIENTFLOW_CRM_SEGMENTS.filter(window.CLIENTFLOW_CRM_FILTER(customers,query,status),segment);}
   function renderRows(){
     const body=byId("crm-customer-rows"), rows=visible();body.replaceChildren();
     rows.forEach(c=>{
@@ -54,6 +54,13 @@
     byId("crm-active").textContent=String(customers.filter(c=>c.status==="Active").length);
     byId("crm-leads").textContent=String(customers.filter(c=>c.status==="Lead").length);
     byId("crm-inactive").textContent=String(customers.filter(c=>c.status==="Inactive").length);
+    const segmentCounts=window.CLIENTFLOW_CRM_SEGMENTS.summary(customers);
+    byId("crm-segment-bar").querySelectorAll("[data-crm-segment]").forEach(button=>{
+      const key=button.dataset.crmSegment;
+      button.setAttribute("aria-pressed",String(key===segment));
+      const count=button.querySelector("[data-segment-count]");
+      if(count)count.textContent=String(segmentCounts[key]||0);
+    });
   }
   function showTimeline(customerId){
     const root=byId("crm-detail-timeline");root.replaceChildren();
@@ -111,6 +118,14 @@
         <div class="page-heading"><div><p class="eyebrow">CUSTOMER RELATIONSHIP MANAGEMENT</p><h1>ClientFlow <span>CRM.</span></h1><p class="subheading">A focused view of relationships, ownership and next actions.</p></div><span class="preview-pill"><i></i> LOCAL PREVIEW DATA</span></div>
         <div class="crm-demo-note"><span>◇</span><div><strong>Preview workspace only.</strong> Records below are fictional sample data. Changes remain in this browser session and are not saved to a server or database.</div></div>
         <div class="crm-toolbar"><div class="crm-toolbar-copy"><h2>Customer directory</h2><p>Find the relationship, understand its status, and see who owns the next step.</p></div><div class="crm-actions"><label class="sr-only" for="crm-search">Search customers</label><input id="crm-search" class="crm-search" type="search" placeholder="Search name, contact or ID…"><label class="sr-only" for="crm-status">Filter by status</label><select id="crm-status" class="crm-filter"><option>All</option><option>Active</option><option>Lead</option><option>Inactive</option></select><button id="crm-export" class="crm-secondary" type="button" aria-label="Export filtered customer records as CSV">↓ Export CSV</button><button id="crm-add" class="crm-primary" type="button">＋ Add customer</button></div></div>
+        <div class="crm-segment-bar" id="crm-segment-bar" role="group" aria-label="Customer quick segments">
+          <span class="crm-segment-label">QUICK SEGMENTS</span>
+          <button type="button" class="crm-segment" data-crm-segment="all" aria-pressed="true">All customers <b data-segment-count>0</b></button>
+          <button type="button" class="crm-segment" data-crm-segment="leads" aria-pressed="false">Leads <b data-segment-count>0</b></button>
+          <button type="button" class="crm-segment" data-crm-segment="active" aria-pressed="false">Active accounts <b data-segment-count>0</b></button>
+          <button type="button" class="crm-segment" data-crm-segment="unassigned" aria-pressed="false">Unassigned <b data-segment-count>0</b></button>
+          <button type="button" class="crm-segment" data-crm-segment="preference-review" aria-pressed="false">Preference review <b data-segment-count>0</b></button>
+        </div>
         <div class="crm-summary"><div class="crm-stat"><span>Total records</span><strong id="crm-total">0</strong></div><div class="crm-stat"><span>Active customers</span><strong id="crm-active">0</strong></div><div class="crm-stat"><span>Qualified leads</span><strong id="crm-leads">0</strong></div><div class="crm-stat"><span>Inactive</span><strong id="crm-inactive">0</strong></div></div>
         <section class="crm-followup">
           <div class="crm-followup-head"><div><p class="eyebrow">RELATIONSHIP OPERATIONS</p><h2>Follow-up desk</h2><p>Keep the next customer action visible and owned.</p></div><div class="crm-followup-tools"><span id="crm-task-count">0 tasks</span><button id="crm-add-task" class="crm-primary" type="button">＋ New follow-up</button></div></div>
@@ -127,6 +142,7 @@
       <dialog class="crm-dialog" id="crm-detail-dialog"><button type="button" class="dialog-close" id="crm-close-detail" aria-label="Close customer details">×</button><p class="eyebrow">CUSTOMER PROFILE</p><h3 id="crm-detail-title">Customer</h3><p id="crm-detail-id"></p><div class="crm-detail-grid"><div class="crm-detail-item"><small>Primary contact</small><strong id="crm-detail-contact"></strong></div><div class="crm-detail-item"><small>Email</small><strong id="crm-detail-email"></strong></div><div class="crm-detail-item"><small>Phone</small><strong id="crm-detail-phone"></strong></div><div class="crm-detail-item"><small>Status</small><strong id="crm-detail-status"></strong></div><div class="crm-detail-item"><small>Record owner</small><strong id="crm-detail-owner"></strong></div><div class="crm-detail-item"><small>Last updated</small><strong id="crm-detail-updated"></strong></div></div><section class="crm-privacy-panel" aria-labelledby="crm-privacy-title"><p class="eyebrow">PRIVACY PREFERENCES</p><h4 id="crm-privacy-title">Communication preferences</h4><p class="crm-local-note">Session-only preview. “Granted” here is not legal consent evidence.</p><form id="crm-consent-form" class="crm-consent-form"><label>Email marketing<select id="crm-consent-email" name="emailMarketing"><option value="unknown">Not recorded</option><option value="granted">Granted · preview only</option><option value="withdrawn">Withdrawn · preview only</option></select></label><label>SMS marketing<select id="crm-consent-sms" name="smsMarketing"><option value="unknown">Not recorded</option><option value="granted">Granted · preview only</option><option value="withdrawn">Withdrawn · preview only</option></select></label><div id="crm-consent-updated" class="crm-local-note" role="status" aria-live="polite">No preview preference changes recorded.</div><div class="crm-form-actions"><button type="submit" class="crm-primary">Save preview preferences</button></div></form></section><section class="crm-profile-timeline"><p class="eyebrow">RELATIONSHIP HISTORY</p><h4>Interaction timeline</h4><p class="crm-local-note">Illustrative sample events · not an audit log</p><ol id="crm-detail-timeline" class="crm-timeline"></ol></section><button type="button" class="crm-secondary" id="crm-detail-done">Close profile</button></dialog>`;
     byId("crm-search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderRows();});
     byId("crm-status").addEventListener("change",e=>{status=e.target.value;renderRows();});
+    byId("crm-segment-bar").addEventListener("click",e=>{const button=e.target.closest("[data-crm-segment]");if(!button)return;segment=button.dataset.crmSegment;renderRows();});
     byId("crm-add").addEventListener("click",()=>byId("crm-add-dialog").showModal());
     byId("crm-export").addEventListener("click",()=>{
       const rows=visible();
@@ -153,7 +169,7 @@
       const id="CF-"+String(1001+customers.length).padStart(4,"0");
       customers.unshift({id,name,contact,email,phone:phone||"Not provided",type:"Company",status:String(values.get("status")),owner:"Unassigned",updated:"Just now",communicationPreferences:window.CLIENTFLOW_CRM_CONSENT.createDefaults()});
       sampleTimeline[id]=[["Customer created","A preview customer was added in this browser session."]];
-      form.reset();byId("crm-add-dialog").close();query="";status="All";byId("crm-search").value="";byId("crm-status").value="All";renderRows();toast("Preview customer added in this session.");
+      form.reset();byId("crm-add-dialog").close();query="";status="All";segment="all";byId("crm-search").value="";byId("crm-status").value="All";renderRows();toast("Preview customer added in this session.");
     });
     byId("crm-consent-form").addEventListener("submit",e=>{
       e.preventDefault();
