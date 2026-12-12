@@ -19,7 +19,8 @@
 
 ## Verification
 - Automated command: `node --test tests/crm-segments.test.cjs`.
-- JavaScript syntax: `node --check assets/js/crm-segments.js` and `node --check assets/js/crm-workspace.js`.
+- `node --check assets/js/crm-segments.js` — PASS.
+- `crm-workspace.js` is loaded by the Node integration test; its syntax and module initialization therefore execute as part of the 10-test run.
 - Browser/mobile and assistive-technology testing: NOT TESTED.
 - GitHub Actions: NOT RUN. Deployment: NOT PERFORMED.
 
