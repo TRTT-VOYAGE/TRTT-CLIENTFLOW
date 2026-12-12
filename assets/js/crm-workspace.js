@@ -15,9 +15,9 @@
     "CF-1005":[["New enquiry","A fictional learning-services enquiry was added."]],
     "CF-1006":[["Service review","A sample service review was recorded."]]
   };
-  let customers = seed.map(item=>({...item}));
+  let customers = seed.map(item=>({...item,communicationPreferences:window.CLIENTFLOW_CRM_CONSENT.createDefaults()}));
   let tasks = [];
-  let query = "", status = "All", taskFilter = "All";
+  let query = "", status = "All", taskFilter = "All", activeCustomerId = null;
   const ops = window.CLIENTFLOW_CRM_OPERATIONS;
   const localDay = (offset,hour=16) => {const d=new Date();d.setHours(hour,0,0,0);d.setDate(d.getDate()+offset);return d.toISOString();};
   function seedTasks(){
@@ -65,6 +65,11 @@
   }
   function showDetail(id){
     const c=customers.find(item=>item.id===id);if(!c)return;
+    activeCustomerId=id;
+    c.communicationPreferences=window.CLIENTFLOW_CRM_CONSENT.normalize(c.communicationPreferences);
+    byId("crm-consent-email").value=c.communicationPreferences.emailMarketing;
+    byId("crm-consent-sms").value=c.communicationPreferences.smsMarketing;
+    byId("crm-consent-updated").textContent=c.communicationPreferences.updatedAt?"Preview updated "+new Date(c.communicationPreferences.updatedAt).toLocaleString():"No preview preference changes recorded.";
     byId("crm-detail-title").textContent=c.name;
     byId("crm-detail-id").textContent=c.id+" · "+c.type;
     byId("crm-detail-contact").textContent=c.contact;
@@ -119,7 +124,7 @@
       </div>
       <dialog class="crm-dialog" id="crm-add-dialog"><form id="crm-add-form" class="crm-form"><h3>Add a customer</h3><p>Creates a temporary preview record only; nothing is sent to a server.</p><label>Customer or organization name<input name="name" required maxlength="80" autocomplete="organization"></label><label>Primary contact<input name="contact" required maxlength="80" autocomplete="name"></label><label>Email address<input name="email" type="email" required maxlength="120" autocomplete="email"></label><label>Phone (optional)<input name="phone" type="tel" maxlength="32" autocomplete="tel"></label><label>Relationship status<select name="status"><option>Lead</option><option>Active</option><option>Inactive</option></select></label><div class="crm-form-actions"><button type="button" class="crm-secondary" id="crm-cancel-add">Cancel</button><button type="submit" class="crm-primary">Add preview record</button></div></form></dialog>
       <dialog class="crm-dialog" id="crm-task-dialog"><form id="crm-task-form" class="crm-form"><h3>Create a follow-up</h3><p>Assign a next action to a sample customer. This task stays in this browser session only.</p><label>Customer<select name="customerId" required id="crm-task-customer"></select></label><label>Follow-up title<input name="title" required maxlength="100" placeholder="e.g. Confirm the proposal"></label><label>Owner<input name="owner" required maxlength="60" value="Unassigned"></label><label>Due date<input name="dueDate" type="date" required></label><div class="crm-form-actions"><button type="button" class="crm-secondary" id="crm-cancel-task">Cancel</button><button type="submit" class="crm-primary">Create preview task</button></div></form></dialog>
-      <dialog class="crm-dialog" id="crm-detail-dialog"><button type="button" class="dialog-close" id="crm-close-detail" aria-label="Close customer details">×</button><p class="eyebrow">CUSTOMER PROFILE</p><h3 id="crm-detail-title">Customer</h3><p id="crm-detail-id"></p><div class="crm-detail-grid"><div class="crm-detail-item"><small>Primary contact</small><strong id="crm-detail-contact"></strong></div><div class="crm-detail-item"><small>Email</small><strong id="crm-detail-email"></strong></div><div class="crm-detail-item"><small>Phone</small><strong id="crm-detail-phone"></strong></div><div class="crm-detail-item"><small>Status</small><strong id="crm-detail-status"></strong></div><div class="crm-detail-item"><small>Record owner</small><strong id="crm-detail-owner"></strong></div><div class="crm-detail-item"><small>Last updated</small><strong id="crm-detail-updated"></strong></div></div><section class="crm-profile-timeline"><p class="eyebrow">RELATIONSHIP HISTORY</p><h4>Interaction timeline</h4><p class="crm-local-note">Illustrative sample events · not an audit log</p><ol id="crm-detail-timeline" class="crm-timeline"></ol></section><button type="button" class="crm-secondary" id="crm-detail-done">Close profile</button></dialog>`;
+      <dialog class="crm-dialog" id="crm-detail-dialog"><button type="button" class="dialog-close" id="crm-close-detail" aria-label="Close customer details">×</button><p class="eyebrow">CUSTOMER PROFILE</p><h3 id="crm-detail-title">Customer</h3><p id="crm-detail-id"></p><div class="crm-detail-grid"><div class="crm-detail-item"><small>Primary contact</small><strong id="crm-detail-contact"></strong></div><div class="crm-detail-item"><small>Email</small><strong id="crm-detail-email"></strong></div><div class="crm-detail-item"><small>Phone</small><strong id="crm-detail-phone"></strong></div><div class="crm-detail-item"><small>Status</small><strong id="crm-detail-status"></strong></div><div class="crm-detail-item"><small>Record owner</small><strong id="crm-detail-owner"></strong></div><div class="crm-detail-item"><small>Last updated</small><strong id="crm-detail-updated"></strong></div></div><section class="crm-privacy-panel" aria-labelledby="crm-privacy-title"><p class="eyebrow">PRIVACY PREFERENCES</p><h4 id="crm-privacy-title">Communication preferences</h4><p class="crm-local-note">Session-only preview. “Granted” here is not legal consent evidence.</p><form id="crm-consent-form" class="crm-consent-form"><label>Email marketing<select id="crm-consent-email" name="emailMarketing"><option value="unknown">Not recorded</option><option value="granted">Granted · preview only</option><option value="withdrawn">Withdrawn · preview only</option></select></label><label>SMS marketing<select id="crm-consent-sms" name="smsMarketing"><option value="unknown">Not recorded</option><option value="granted">Granted · preview only</option><option value="withdrawn">Withdrawn · preview only</option></select></label><div id="crm-consent-updated" class="crm-local-note" role="status" aria-live="polite">No preview preference changes recorded.</div><div class="crm-form-actions"><button type="submit" class="crm-primary">Save preview preferences</button></div></form></section><section class="crm-profile-timeline"><p class="eyebrow">RELATIONSHIP HISTORY</p><h4>Interaction timeline</h4><p class="crm-local-note">Illustrative sample events · not an audit log</p><ol id="crm-detail-timeline" class="crm-timeline"></ol></section><button type="button" class="crm-secondary" id="crm-detail-done">Close profile</button></dialog>`;
     byId("crm-search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderRows();});
     byId("crm-status").addEventListener("change",e=>{status=e.target.value;renderRows();});
     byId("crm-add").addEventListener("click",()=>byId("crm-add-dialog").showModal());
@@ -146,9 +151,24 @@
         return;
       }
       const id="CF-"+String(1001+customers.length).padStart(4,"0");
-      customers.unshift({id,name,contact,email,phone:phone||"Not provided",type:"Company",status:String(values.get("status")),owner:"Unassigned",updated:"Just now"});
+      customers.unshift({id,name,contact,email,phone:phone||"Not provided",type:"Company",status:String(values.get("status")),owner:"Unassigned",updated:"Just now",communicationPreferences:window.CLIENTFLOW_CRM_CONSENT.createDefaults()});
       sampleTimeline[id]=[["Customer created","A preview customer was added in this browser session."]];
       form.reset();byId("crm-add-dialog").close();query="";status="All";byId("crm-search").value="";byId("crm-status").value="All";renderRows();toast("Preview customer added in this session.");
+    });
+    byId("crm-consent-form").addEventListener("submit",e=>{
+      e.preventDefault();
+      const customer=customers.find(item=>item.id===activeCustomerId);if(!customer)return;
+      const values=new FormData(e.currentTarget);
+      const result=window.CLIENTFLOW_CRM_CONSENT.apply(customer,{
+        emailMarketing:String(values.get("emailMarketing")||"unknown"),
+        smsMarketing:String(values.get("smsMarketing")||"unknown")
+      },new Date().toISOString());
+      if(!result.changed){toast("No preference changes to save.");return;}
+      const summary="Email marketing: "+result.preferences.emailMarketing+"; SMS marketing: "+result.preferences.smsMarketing+". Session-only preview; not consent evidence.";
+      sampleTimeline[customer.id]=[["Preview preferences updated",summary],...(sampleTimeline[customer.id]||[])].slice(0,20);
+      byId("crm-consent-updated").textContent="Preview updated "+new Date(result.preferences.updatedAt).toLocaleString();
+      showTimeline(customer.id);
+      toast("Preview preferences updated in this browser session.");
     });
     byId("crm-add-task").addEventListener("click",()=>{
       const select=byId("crm-task-customer");select.replaceChildren();
