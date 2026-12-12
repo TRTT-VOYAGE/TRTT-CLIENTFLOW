@@ -28,27 +28,26 @@
   document.addEventListener("click",e=>{const target=e.target.closest("[data-route]");if(target&&!navRoot.contains(target))navigate(target.dataset.route)});
   document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();search.focus()}});
   function filterNavigation(){
-    const q=search.value.trim().toLocaleLowerCase();
-    let matches=0;
-    navRoot.querySelectorAll(".nav-link").forEach(link=>{
-      const match=!q||link.textContent.toLocaleLowerCase().includes(q);
-      link.hidden=!match;if(match)matches++;
-    });
-    navRoot.querySelectorAll(".nav-group").forEach(group=>{
+    const q=search.value.trim();
+    const filtered=window.CLIENTFLOW_FILTER_NAV(q,window.CLIENTFLOW_NAV);
+    filtered.forEach(item=>{
+      if(!window.CLIENTFLOW_NAV.some(nav=>nav.id===item.id&&nav.type==="group")){
+        const link=navRoot.querySelector(`.nav-link[data-route="${item.id}"]`);
+        if(link)link.hidden=!item.visible;
+        return;
+      }
+      const group=navRoot.querySelector(`.nav-group:has(#children-${item.id})`);
+      if(!group)return;
       const parent=group.querySelector(".nav-parent");
       const children=group.querySelector(".nav-children");
-      const childLinks=[...group.querySelectorAll(".nav-child")];
-      const parentMatch=!q||parent.textContent.toLocaleLowerCase().includes(q);
-      const childMatches=childLinks.filter(link=>!q||link.textContent.toLocaleLowerCase().includes(q));
-      childLinks.forEach(link=>{link.hidden=!!q&&!childMatches.includes(link)});
-      const groupMatch=parentMatch||childMatches.length>0;
-      group.hidden=!groupMatch;
-      if(q&&childMatches.length){parent.dataset.searchExpanded="true";parent.setAttribute("aria-expanded","true");children.hidden=false}
+      group.hidden=!item.visible;
+      group.querySelectorAll(".nav-child").forEach(link=>{
+        link.hidden=!item.visibleChildren.includes(link.dataset.route);
+      });
+      if(item.expanded){parent.dataset.searchExpanded="true";parent.setAttribute("aria-expanded","true");children.hidden=false}
       else if(!q&&parent.dataset.searchExpanded==="true"){parent.dataset.searchExpanded="";parent.setAttribute("aria-expanded","false");children.hidden=true}
-      if(!q){childLinks.forEach(link=>link.hidden=false)}
-      matches+=childMatches.length;
     });
-    if(q&&!matches)notify("No matching destination found.");
+    if(q&&!filtered.some(item=>item.visible))notify("No matching destination found.");
   }
   search.addEventListener("input",filterNavigation);
   search.addEventListener("keydown",e=>{if(e.key==="Escape"){search.value="";filterNavigation();search.blur()}});
