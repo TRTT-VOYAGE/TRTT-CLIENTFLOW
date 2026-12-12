@@ -16,7 +16,11 @@
     const q=String(query||"").trim().toLocaleLowerCase();
     const list=Array.isArray(source)?source:commands;
     if(!q)return list.slice(0,7);
-    return list.filter(item=>(item.label+" "+item.group+" "+item.description+" "+item.keywords).toLocaleLowerCase().includes(q));
+    const terms=q.split(/\s+/);
+    return list.filter(item=>{
+      const haystack=(item.label+" "+item.group+" "+item.description+" "+item.keywords).toLocaleLowerCase();
+      return terms.every(term=>haystack.includes(term));
+    });
   }
   window.CLIENTFLOW_FILTER_COMMANDS=filter;
   function init(){
