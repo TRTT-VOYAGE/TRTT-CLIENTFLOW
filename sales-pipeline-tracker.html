@@ -1,0 +1,271 @@
+<!-- =========================================================================
+     TRTT CLIENTFLOW DIAMOND EDITION — DEAL STAGES & OPPORTUNITY TRACKING
+     Theme: #11152D | Gold (#FFD700) | Cyan (#38BDF8) | Pink (#F472B6)
+     ========================================================================= -->
+<style>
+  .sp-shell {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-top: 3px solid #F472B6;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 16px;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  .sp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2C366B;
+    margin-bottom: 14px;
+  }
+  .sp-title { color: #FFD700; font-size: 1.05rem; font-weight: 800; }
+  .sp-sub { color: #94A3B8; font-size: 0.78rem; }
+
+  .sp-stage-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .sp-stage-pill {
+    background: #11152D;
+    border: 1px solid #2C366B;
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    text-align: left;
+    color: #F8FAFC;
+  }
+  .sp-stage-pill.active { border-color: #FFD700; background: rgba(255, 215, 0, 0.08); }
+  .sp-st-name { font-size: 0.8rem; font-weight: 800; color: #38BDF8; }
+  .sp-st-val { font-size: 1rem; font-weight: 800; color: #FFD700; margin-top: 3px; }
+  .sp-st-prob { font-size: 0.72rem; color: #94A3B8; margin-top: 2px; }
+
+  .sp-table-wrap { overflow-x: auto; }
+  .sp-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .sp-table th, .sp-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #2C366B;
+    text-align: left;
+  }
+  .sp-table th { background: #11152D; color: #FFD700; font-weight: 700; }
+  .sp-select {
+    background: #11152D;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+  }
+  .sp-note-inp {
+    background: #11152D;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+    width: 150px;
+  }
+  .sp-btn {
+    background: #38BDF8;
+    color: #0B0E20;
+    border: none;
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .sp-btn.gold { background: #FFD700; }
+  .sp-msg { margin-top: 8px; font-size: 0.78rem; color: #34D399; min-height: 18px; }
+</style>
+
+<div class="sp-shell" id="salesPipelineTracker">
+  <div class="sp-head">
+    <div>
+      <div class="sp-title">📊 DEAL STAGES &amp; OPPORTUNITY TRACKING</div>
+      <div class="sp-sub">ধাপভিত্তিক ডিল প্রগ্রেশন, Forecast Value ও Opportunity Note / Loss Reason ট্র্যাকিং</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <select id="spOppFilter" class="sp-select">
+        <option value="ALL">All Stages</option>
+        <option value="New">New (15%)</option>
+        <option value="Qualified">Qualified (35%)</option>
+        <option value="Proposal">Proposal (65%)</option>
+        <option value="Won">Won (100%)</option>
+        <option value="Lost">Lost (0%)</option>
+      </select>
+      <button type="button" class="sp-btn gold" id="spRefreshBtn">Sync Pipeline</button>
+    </div>
+  </div>
+
+  <div class="sp-stage-bar" id="spStageSummaryCards"></div>
+
+  <div class="sp-table-wrap">
+    <table class="sp-table">
+      <thead>
+        <tr>
+          <th>Opportunity / Client</th>
+          <th>Deal Value</th>
+          <th>Win Prob.</th>
+          <th>Forecast</th>
+          <th>Deal Stage</th>
+          <th>Opportunity Note / Reason</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="spOppTableBody"></tbody>
+    </table>
+  </div>
+  <div class="sp-msg" id="spStatusMsg"></div>
+</div>
+
+<script>
+  (function () {
+    const STAGE_LIST = ["New", "Qualified", "Proposal", "Won", "Lost"];
+    const PROB_MAP = {
+      New: 0.15,
+      Qualified: 0.35,
+      Proposal: 0.65,
+      Won: 1.0,
+      Lost: 0.0
+    };
+    const META_KEY = "trtt_clientflow_opp_meta_v1";
+    let oppMeta = JSON.parse(localStorage.getItem(META_KEY) || "{}");
+    let activeStageTab = "ALL";
+
+    function saveOppMeta() {
+      localStorage.setItem(META_KEY, JSON.stringify(oppMeta));
+    }
+
+    function getLeadsArray() {
+      if (Array.isArray(window.leads)) return window.leads;
+      const key = Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_leads_")) || "trtt_clientflow_leads_v5";
+      return JSON.parse(localStorage.getItem(key) || "[]");
+    }
+
+    function writeLeadsArray(arr) {
+      if (Array.isArray(window.leads)) {
+        window.leads.length = 0;
+        arr.forEach(item => window.leads.push(item));
+      }
+      const key = Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_leads_")) || "trtt_clientflow_leads_v5";
+      localStorage.setItem(key, JSON.stringify(arr));
+      if (typeof window.saveState === "function") window.saveState();
+      if (typeof window.renderAll === "function") window.renderAll();
+    }
+
+    function getCurrCfg() {
+      const code = document.getElementById("currencySelect")?.value || "BDT";
+      if (code === "EUR") return { sym: "€", rate: 0.0078, isBdt: false };
+      if (code === "USD") return { sym: "$", rate: 0.0084, isBdt: false };
+      return { sym: "৳", rate: 1, isBdt: true };
+    }
+
+    function fmtCurr(bdt) {
+      const c = getCurrCfg();
+      const val = Number(bdt || 0) * c.rate;
+      return c.sym + (c.isBdt ? Math.round(val).toLocaleString() : val.toFixed(2));
+    }
+
+    window.renderOpportunityTracker = function () {
+      const allLeads = getLeadsArray();
+      const filterSel = document.getElementById("spOppFilter");
+      const selectedFilter = filterSel ? filterSel.value : activeStageTab;
+
+      // Stage summary cards
+      const cardsWrap = document.getElementById("spStageSummaryCards");
+      cardsWrap.innerHTML = STAGE_LIST.map(st => {
+        const list = allLeads.filter(l => l.stage === st);
+        const rawSum = list.reduce((s, l) => s + Number(l.valueBdt || 0), 0);
+        const prob = PROB_MAP[st] ?? 0;
+        const isAct = selectedFilter === st;
+        return `
+          <button type="button" class="sp-stage-pill ${isAct ? "active" : ""}" data-st="${st}">
+            <div class="sp-st-name">${st} (${list.length})</div>
+            <div class="sp-st-val">${fmtCurr(rawSum)}</div>
+            <div class="sp-st-prob">Prob: ${Math.round(prob * 100)}% · Forecast: ${fmtCurr(rawSum * prob)}</div>
+          </button>
+        `;
+      }).join("");
+
+      cardsWrap.querySelectorAll(".sp-stage-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const st = btn.dataset.st;
+          activeStageTab = activeStageTab === st ? "ALL" : st;
+          if (filterSel) filterSel.value = activeStageTab;
+          window.renderOpportunityTracker();
+        });
+      });
+
+      const visibleLeads = selectedFilter && selectedFilter !== "ALL"
+        ? allLeads.filter(l => l.stage === selectedFilter)
+        : allLeads;
+
+      const tbody = document.getElementById("spOppTableBody");
+      tbody.innerHTML = visibleLeads.length
+        ? visibleLeads.map(l => {
+            const probPct = Math.round((PROB_MAP[l.stage] ?? 0.2) * 100);
+            const forecastBdt = Number(l.valueBdt || 0) * (PROB_MAP[l.stage] ?? 0.2);
+            const noteVal = oppMeta[l.id]?.note || l.followup || "";
+            return `
+              <tr>
+                <td><strong>${l.name}</strong><div style="font-size:0.74rem;color:#38BDF8;">${l.company}</div></td>
+                <td style="color:#FFD700;font-weight:700;">${fmtCurr(l.valueBdt)}</td>
+                <td>${probPct}%</td>
+                <td style="color:#34D399;font-weight:700;">${fmtCurr(forecastBdt)}</td>
+                <td>
+                  <select class="sp-select sp-stage-change" data-id="${l.id}">
+                    ${STAGE_LIST.map(s => `<option value="${s}" ${l.stage === s ? "selected" : ""}>${s}</option>`).join("")}
+                  </select>
+                </td>
+                <td>
+                  <input type="text" class="sp-note-inp sp-note-field" data-id="${l.id}" value="${String(noteVal).replace(/"/g, "&quot;")}" placeholder="Next step / Loss reason">
+                </td>
+                <td>
+                  <button type="button" class="sp-btn sp-save-opp" data-id="${l.id}">Update</button>
+                </td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="7" style="text-align:center;color:#94A3B8;">এই স্টেজে কোনো Opportunity নেই।</td></tr>`;
+
+      tbody.querySelectorAll(".sp-save-opp").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          const stageSel = tbody.querySelector(`.sp-stage-change[data-id="${id}"]`);
+          const noteInp = tbody.querySelector(`.sp-note-field[data-id="${id}"]`);
+          const newStage = stageSel ? stageSel.value : "New";
+          const newNote = noteInp ? noteInp.value.trim() : "";
+
+          oppMeta[id] = { note: newNote, updatedAt: new Date().toLocaleTimeString() };
+          saveOppMeta();
+
+          const updatedList = getLeadsArray().map(item =>
+            item.id === id ? { ...item, stage: newStage, followup: newNote } : item
+          );
+          writeLeadsArray(updatedList);
+
+          const msg = document.getElementById("spStatusMsg");
+          msg.textContent = "Opportunity আপডেট হয়েছে → Stage: " + newStage;
+          window.renderOpportunityTracker();
+        });
+      });
+    };
+
+    document.getElementById("spOppFilter").addEventListener("change", e => {
+      activeStageTab = e.target.value;
+      window.renderOpportunityTracker();
+    });
+
+    document.getElementById("spRefreshBtn").addEventListener("click", window.renderOpportunityTracker);
+    document.getElementById("currencySelect")?.addEventListener("change", () => setTimeout(window.renderOpportunityTracker, 15));
+
+    window.renderOpportunityTracker();
+  })();
+</script>
