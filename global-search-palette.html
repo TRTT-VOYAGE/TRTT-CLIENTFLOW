@@ -1,0 +1,310 @@
+<!-- =========================================================================
+     TRTT CLIENTFLOW DIAMOND EDITION — GLOBAL SEARCH & COMMAND PALETTE
+     (Multi-Entity Search + Quick Jump Commands · Local / Synced State)
+     Theme: #11152D | Gold (#FFD700) | Cyan (#38BDF8) | Pink (#F472B6)
+     ========================================================================= -->
+<style>
+  .gs-shell {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-top: 3px solid #FFD700;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 16px;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  .gs-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2C366B;
+    margin-bottom: 14px;
+  }
+  .gs-title { color: #FFD700; font-size: 1.05rem; font-weight: 800; }
+  .gs-sub { color: #94A3B8; font-size: 0.78rem; }
+  .gs-kbd {
+    background: #11152D;
+    color: #38BDF8;
+    border: 1px solid #2C366B;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+
+  .gs-bar-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .gs-input {
+    flex: 1;
+    min-width: 220px;
+    background: #11152D;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 0.85rem;
+  }
+  .gs-input:focus { outline: none; border-color: #FFD700; }
+  .gs-btn {
+    background: #FFD700;
+    color: #11152D;
+    border: none;
+    border-radius: 9px;
+    padding: 8px 13px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .gs-btn.ghost {
+    background: #11152D;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+  }
+
+  .gs-results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .gs-group {
+    background: #11152D;
+    border: 1px solid #2C366B;
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .gs-group-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #38BDF8;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .gs-hit {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 7px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    color: #F8FAFC;
+  }
+  .gs-hit:last-child { margin-bottom: 0; }
+  .gs-hit:hover { border-color: #FFD700; }
+  .gs-hit-sub { font-size: 0.72rem; color: #94A3B8; margin-top: 2px; }
+  .gs-tag {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(244, 114, 182, 0.16);
+    color: #F472B6;
+    white-space: nowrap;
+  }
+</style>
+
+<div class="gs-shell" id="globalSearchPaletteModule">
+  <div class="gs-head">
+    <div>
+      <div class="gs-title">🔎 GLOBAL SEARCH &amp; COMMAND PALETTE</div>
+      <div class="gs-sub">ক্লায়েন্ট, কোম্পানি, লিড, টাস্ক, শিডিউল ও কমান্ড একসাথে খুঁজুন</div>
+    </div>
+    <span class="gs-kbd">Ctrl + K / ⌘ + K</span>
+  </div>
+
+  <div class="gs-bar-row">
+    <input id="gsQueryInput" type="text" class="gs-input" placeholder="নাম, কোম্পানি, স্টেজ (Won/Proposal), টাস্ক বা কমান্ড লিখুন...">
+    <button type="button" class="gs-btn ghost" id="gsClearBtn">Clear</button>
+    <button type="button" class="gs-btn" id="gsTriggerPaletteBtn">Open Command Modal</button>
+  </div>
+
+  <div class="gs-results-grid">
+    <!-- Clients & Leads -->
+    <div class="gs-group">
+      <div class="gs-group-title">Clients &amp; Leads</div>
+      <div id="gsLeadsHits"></div>
+    </div>
+
+    <!-- Tasks & Schedule -->
+    <div class="gs-group">
+      <div class="gs-group-title">Tasks &amp; Schedule</div>
+      <div id="gsTasksHits"></div>
+    </div>
+
+    <!-- Quick Commands & Views -->
+    <div class="gs-group">
+      <div class="gs-group-title">Quick Commands &amp; Views</div>
+      <div id="gsCmdHits"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const COMMANDS = [
+      { id: "cmd_new_lead", label: "+ নতুন ক্লায়েন্ট / লিড যোগ করুন", desc: "Open Lead Modal", action: () => window.openLeadModal && window.openLeadModal() },
+      { id: "cmd_dash", label: "Executive Dashboard", desc: "Switch to dashView", action: () => window.switchView && window.switchView("dashView") },
+      { id: "cmd_crm", label: "Customer 360 & Leads", desc: "Switch to crmView", action: () => window.switchView && window.switchView("crmView") },
+      { id: "cmd_pipe", label: "Visual Sales Pipeline", desc: "Switch to pipeView", action: () => window.switchView && window.switchView("pipeView") },
+      { id: "cmd_portal", label: "Customer Portal Preview", desc: "Switch to portalView", action: () => window.switchView && window.switchView("portalView") },
+      { id: "cmd_csv", label: "CSV Bulk Import", desc: "Open CSV Import Modal", action: () => window.openCsvModal && window.openCsvModal() }
+    ];
+
+    function getLeadsSafe() {
+      if (Array.isArray(window.leads)) return window.leads;
+      const key = Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_leads_")) || "trtt_clientflow_leads_v5";
+      return JSON.parse(localStorage.getItem(key) || "[]");
+    }
+
+    function getTasksSafe() {
+      const mainTasks = Array.isArray(window.tasks)
+        ? window.tasks
+        : JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_tasks_")) || "trtt_clientflow_tasks_v5") || "[]");
+      const schedItems = JSON.parse(localStorage.getItem("trtt_clientflow_schedule_v1") || "[]");
+
+      const mappedTasks = mainTasks.map(t => ({
+        title: t.text || "Task",
+        sub: "Task · " + (t.date || "Today"),
+        tag: t.done ? "Done" : "Open",
+        view: "taskView"
+      }));
+
+      const mappedSched = schedItems.map(s => ({
+        title: s.title || "Scheduled Item",
+        sub: (s.type || "Event") + " · " + (s.clientName || "General") + " (" + (s.date || "") + ")",
+        tag: s.type || "Sched",
+        view: "taskView"
+      }));
+
+      return [...mappedTasks, ...mappedSched];
+    }
+
+    window.renderGlobalSearchResults = function () {
+      const q = (document.getElementById("gsQueryInput").value || "").trim().toLowerCase();
+      const leads = getLeadsSafe();
+      const allTasksAndSched = getTasksSafe();
+
+      const matchedLeads = leads.filter(l =>
+        !q ||
+        String(l.name || "").toLowerCase().includes(q) ||
+        String(l.company || "").toLowerCase().includes(q) ||
+        String(l.phone || "").toLowerCase().includes(q) ||
+        String(l.stage || "").toLowerCase().includes(q) ||
+        String(l.segment || "").toLowerCase().includes(q)
+      ).slice(0, 5);
+
+      const matchedTasks = allTasksAndSched.filter(item =>
+        !q ||
+        String(item.title || "").toLowerCase().includes(q) ||
+        String(item.sub || "").toLowerCase().includes(q)
+      ).slice(0, 5);
+
+      const matchedCmds = COMMANDS.filter(c =>
+        !q ||
+        c.label.toLowerCase().includes(q) ||
+        c.desc.toLowerCase().includes(q)
+      ).slice(0, 5);
+
+      const leadsBox = document.getElementById("gsLeadsHits");
+      leadsBox.innerHTML = matchedLeads.length
+        ? matchedLeads.map(l => `
+            <button type="button" class="gs-hit" data-lead-id="${l.id}">
+              <div>
+                <div style="font-weight:700;">${l.name}</div>
+                <div class="gs-hit-sub">${l.company} · ${l.phone || "-"}</div>
+              </div>
+              <span class="gs-tag">${l.stage}</span>
+            </button>
+          `).join("")
+        : `<div class="gs-hit-sub">কোনো ক্লায়েন্ট বা লিড মেলেনি।</div>`;
+
+      leadsBox.querySelectorAll(".gs-hit").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.leadId;
+          if (window.switchView) window.switchView("crmView");
+          if (window.openC360) window.openC360(id);
+          if (window.renderFullCustomer360) window.renderFullCustomer360(id);
+        });
+      });
+
+      const tasksBox = document.getElementById("gsTasksHits");
+      tasksBox.innerHTML = matchedTasks.length
+        ? matchedTasks.map(t => `
+            <button type="button" class="gs-hit" data-jump-view="${t.view}">
+              <div>
+                <div style="font-weight:700;">${t.title}</div>
+                <div class="gs-hit-sub">${t.sub}</div>
+              </div>
+              <span class="gs-tag">${t.tag}</span>
+            </button>
+          `).join("")
+        : `<div class="gs-hit-sub">কোনো টাস্ক বা শিডিউল মেলেনি।</div>`;
+
+      tasksBox.querySelectorAll(".gs-hit").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (window.switchView) window.switchView(btn.dataset.jumpView || "taskView");
+        });
+      });
+
+      const cmdBox = document.getElementById("gsCmdHits");
+      cmdBox.innerHTML = matchedCmds.map(c => `
+        <button type="button" class="gs-hit" data-cmd-id="${c.id}">
+          <div>
+            <div style="font-weight:700;">${c.label}</div>
+            <div class="gs-hit-sub">${c.desc}</div>
+          </div>
+          <span class="gs-tag">RUN</span>
+        </button>
+      `).join("");
+
+      cmdBox.querySelectorAll(".gs-hit").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const found = COMMANDS.find(x => x.id === btn.dataset.cmdId);
+          if (found && typeof found.action === "function") found.action();
+        });
+      });
+    };
+
+    const gsInp = document.getElementById("gsQueryInput");
+    gsInp.addEventListener("input", window.renderGlobalSearchResults);
+
+    document.getElementById("gsClearBtn").addEventListener("click", () => {
+      gsInp.value = "";
+      window.renderGlobalSearchResults();
+    });
+
+    document.getElementById("gsTriggerPaletteBtn").addEventListener("click", () => {
+      const cmdModal = document.getElementById("cmdModal");
+      if (cmdModal) cmdModal.classList.add("open");
+    });
+
+    document.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        const cmdModal = document.getElementById("cmdModal");
+        if (cmdModal) {
+          cmdModal.classList.add("open");
+        } else {
+          gsInp.focus();
+        }
+      }
+    });
+
+    window.renderGlobalSearchResults();
+  })();
+</script>
