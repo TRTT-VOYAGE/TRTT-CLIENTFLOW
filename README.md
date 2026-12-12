@@ -31,6 +31,6 @@ Open `index.html` in a modern browser. No build step, package installation, API 
 
 ## Truthful status
 
-This is an interactive front-end foundation, **not a production SaaS backend**. Authentication, authorization enforcement, persistent multi-user data, audit storage, billing, integrations, backend/integration tests and deployment are not implemented or verified yet. The T-2 navigation unit test file is included but has not been run in this environment; browser and assistive-technology checks remain NOT TESTED.
+This is an interactive front-end foundation, **not a production SaaS backend**. Authentication, authorization enforcement, persistent multi-user data, audit storage, billing, integrations, backend/integration tests and deployment are not implemented or verified yet. The T-2 navigation unit tests were run in an isolated local Node.js harness against the committed navigation source: 5/5 PASS. Browser and assistive-technology checks remain NOT TESTED.
 
 **Owner:** ABU TAHER — TRTT-VOYAGE
