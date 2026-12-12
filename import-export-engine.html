@@ -1,0 +1,345 @@
+<!-- =========================================================================
+     TRTT CLIENTFLOW DIAMOND EDITION — IMPORT / EXPORT ENGINE
+     (CSV / Excel-compatible Data Migration · Local / Synced State)
+     Theme: #11152D | Gold (#FFD700) | Cyan (#38BDF8) | Pink (#F472B6)
+     ========================================================================= -->
+<style>
+  .ie-shell {
+    background: #181E3E;
+    border: 1px solid #2C366B;
+    border-top: 3px solid #38BDF8;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 16px;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  .ie-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2C366B;
+    margin-bottom: 14px;
+  }
+  .ie-title { color: #FFD700; font-size: 1.05rem; font-weight: 800; }
+  .ie-sub { color: #94A3B8; font-size: 0.78rem; }
+
+  .ie-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+  }
+  .ie-card {
+    background: #11152D;
+    border: 1px solid #2C366B;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .ie-card h4 { color: #38BDF8; font-size: 0.9rem; margin-bottom: 10px; }
+
+  .ie-file-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .ie-file-inp {
+    background: #181E3E;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    max-width: 100%;
+  }
+  .ie-textarea {
+    width: 100%;
+    background: #181E3E;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    font-family: monospace;
+    margin-bottom: 10px;
+    resize: vertical;
+  }
+  .ie-btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ie-btn {
+    background: #FFD700;
+    color: #11152D;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ie-btn.cyan { background: #38BDF8; }
+  .ie-btn.ghost {
+    background: #181E3E;
+    color: #F8FAFC;
+    border: 1px solid #2C366B;
+  }
+
+  .ie-spec-list {
+    list-style: none;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .ie-spec-list li {
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(44, 54, 107, 0.5);
+  }
+  .ie-msg { margin-top: 8px; font-size: 0.78rem; color: #34D399; font-weight: 700; min-height: 20px; }
+
+  @media (max-width: 820px) {
+    .ie-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="ie-shell" id="importExportEngineModule">
+  <div class="ie-head">
+    <div>
+      <div class="ie-title">📥📤 IMPORT / EXPORT ENGINE · CSV / EXCEL DATA MIGRATION</div>
+      <div class="ie-sub">CSV ফাইল আপলোড, Excel-to-CSV মাইগ্রেশন, টেমপ্লেট ডাউনলোড ও ব্যাকআপ এক্সপোর্ট (Local / Synced State)</div>
+    </div>
+    <span style="font-size:0.75rem;color:#FFD700;font-weight:700;" id="ieRecordCount">0 records in CRM</span>
+  </div>
+
+  <div class="ie-grid">
+    <!-- বাম কলাম: Import / Migration -->
+    <div class="ie-card">
+      <h4>১. CSV / Excel ডেটা ইমপোর্ট ও মাইগ্রেশন</h4>
+
+      <div class="ie-file-row">
+        <input id="ieFileInput" type="file" accept=".csv,.txt" class="ie-file-inp">
+        <button type="button" class="ie-btn ghost" id="ieSampleBtn">Load Sample</button>
+      </div>
+
+      <textarea id="ieCsvTextarea" rows="5" class="ie-textarea" placeholder="Name, Company, Phone, Segment, Value_BDT, Stage, Followup"></textarea>
+
+      <div class="ie-btn-row">
+        <button type="button" class="ie-btn" id="ieImportBtn">Import to CRM</button>
+        <button type="button" class="ie-btn ghost" id="ieClearBoxBtn">Clear Input</button>
+      </div>
+    </div>
+
+    <!-- ডান কলাম: Export & Migration Rules -->
+    <div class="ie-card">
+      <h4>২. এক্সপোর্ট, টেমপ্লেট ও মাইগ্রেশন নোট</h4>
+
+      <ul class="ie-spec-list">
+        <li><strong>Excel ফাইল হলে:</strong> Excel থেকে <em>Save As → CSV (Comma delimited)</em> করে ফাইল দিন।</li>
+        <li><strong>কলাম ক্রম:</strong> <code>Name, Company, Phone, Segment, Value_BDT, Stage, Followup</code></li>
+        <li><strong>অটো-নর্মালাইজেশন:</strong> ফাঁকা বা অচেনা Segment/Stage স্বয়ংক্রিয়ভাবে নিরাপদ ডিফল্টে সেট হয়।</li>
+        <li><strong>সত্য সীমাবদ্ধতা:</strong> লোকাল/ব্রাউজার মাইগ্রেশন; ব্যাকএন্ড সিঙ্ক আলাদাভাবে যুক্ত করতে হবে।</li>
+      </ul>
+
+      <div class="ie-btn-row">
+        <button type="button" class="ie-btn cyan" id="ieDownloadTemplateBtn">CSV Template</button>
+        <button type="button" class="ie-btn" id="ieExportAllCsvBtn">Export All CSV</button>
+        <button type="button" class="ie-btn ghost" id="ieExportAllJsonBtn">Export JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ie-msg" id="ieStatusMsg"></div>
+</div>
+
+<script>
+  (function () {
+    const VALID_SEGMENTS = ["SME", "E-Commerce", "Enterprise", "International"];
+    const VALID_STAGES = ["New", "Qualified", "Proposal", "Won", "Lost"];
+
+    function getLeadsStore() {
+      if (Array.isArray(window.leads)) return window.leads;
+      const key = Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_leads_")) || "trtt_clientflow_leads_v5";
+      return JSON.parse(localStorage.getItem(key) || "[]");
+    }
+
+    function saveLeadsStore(nextArr) {
+      if (Array.isArray(window.leads)) {
+        window.leads.length = 0;
+        nextArr.forEach(item => window.leads.push(item));
+      }
+      const key = Object.keys(localStorage).find(k => k.startsWith("trtt_clientflow_leads_")) || "trtt_clientflow_leads_v5";
+      localStorage.setItem(key, JSON.stringify(nextArr));
+      if (typeof window.saveState === "function") window.saveState();
+      if (typeof window.renderAll === "function") window.renderAll();
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.refreshImportExportEngine = function () {
+      const count = getLeadsStore().length;
+      document.getElementById("ieRecordCount").textContent = count + " records in CRM";
+    };
+
+    document.getElementById("ieFileInput").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      const msg = document.getElementById("ieStatusMsg");
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById("ieCsvTextarea").value = String(ev.target?.result || "");
+        msg.style.color = "#38BDF8";
+        msg.textContent = "ফাইল লোড হয়েছে: " + file.name + " — এখন 'Import to CRM' চাপুন।";
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("ieSampleBtn").addEventListener("click", () => {
+      document.getElementById("ieCsvTextarea").value =
+        "Farhana Yasmin, Meghna Digital BD, +880 1711-556677, E-Commerce, 28000, Qualified, Demo scheduled\n" +
+        "Luca Conti, Roma Tech SRL, +39 348 221 9087, International, 75000, Proposal, Review quote";
+      document.getElementById("ieStatusMsg").style.color = "#38BDF8";
+      document.getElementById("ieStatusMsg").textContent = "স্যাম্পল মাইগ্রেশন ডেটা বসানো হয়েছে।";
+    });
+
+    document.getElementById("ieClearBoxBtn").addEventListener("click", () => {
+      document.getElementById("ieCsvTextarea").value = "";
+      document.getElementById("ieFileInput").value = "";
+      document.getElementById("ieStatusMsg").textContent = "";
+    });
+
+    document.getElementById("ieImportBtn").addEventListener("click", () => {
+      const raw = document.getElementById("ieCsvTextarea").value || "";
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const msg = document.getElementById("ieStatusMsg");
+
+      if (!lines.length) {
+        msg.style.color = "#F472B6";
+        msg.textContent = "ইমপোর্ট করার জন্য CSV ডেটা বা ফাইল দিন।";
+        return;
+      }
+
+      const existing = getLeadsStore();
+      let imported = 0;
+
+      lines.forEach(line => {
+        const cols = parseCsvLine(line);
+        if (!cols[0]) return;
+        if (cols[0].toLowerCase() === "name" && cols[1]?.toLowerCase() === "company") return;
+
+        const seg = VALID_SEGMENTS.find(s => s.toLowerCase() === (cols[3] || "").toLowerCase()) || "SME";
+        const stg = VALID_STAGES.find(s => s.toLowerCase() === (cols[5] || "").toLowerCase()) || "New";
+        const numVal = Number(String(cols[4] || "0").replace(/[^0-9.]/g, "")) || 0;
+
+        existing.unshift({
+          id: "L-IMP-" + Math.floor(1000 + Math.random() * 9000),
+          name: cols[0],
+          company: cols[1] || "Independent",
+          phone: cols[2] || "-",
+          segment: seg,
+          valueBdt: numVal,
+          stage: stg,
+          followup: cols[6] || "",
+          notes: ["Migrated via Import / Export Engine."]
+        });
+        imported++;
+      });
+
+      if (imported > 0) {
+        saveLeadsStore(existing);
+        window.refreshImportExportEngine();
+        msg.style.color = "#34D399";
+        msg.textContent = imported + "টি রেকর্ড সফলভাবে CRM-এ ইমপোর্ট হয়েছে।";
+        if (typeof window.recordClientflowAudit === "function") {
+          window.recordClientflowAudit("Lead / Deal", "Imported " + imported + " record(s) via CSV Migration Engine.");
+        }
+      } else {
+        msg.style.color = "#F472B6";
+        msg.textContent = "কোনো বৈধ রো ইমপোর্ট করা যায়নি।";
+      }
+    });
+
+    document.getElementById("ieDownloadTemplateBtn").addEventListener("click", () => {
+      const tpl = [
+        "Name,Company,Phone,Segment,Value_BDT,Stage,Followup",
+        "Sample Client,Sample Corp,+880 1700-112233,SME,20000,New,Initial call"
+      ].join("\n");
+      triggerDownload("trtt-clientflow-import-template.csv", tpl, "text/csv;charset=utf-8;");
+      document.getElementById("ieStatusMsg").style.color = "#34D399";
+      document.getElementById("ieStatusMsg").textContent = "CSV টেমপ্লেট ডাউনলোড হয়েছে।";
+    });
+
+    document.getElementById("ieExportAllCsvBtn").addEventListener("click", () => {
+      if (typeof window.hasClientflowPermission === "function" && !window.hasClientflowPermission("export")) {
+        document.getElementById("ieStatusMsg").style.color = "#F472B6";
+        document.getElementById("ieStatusMsg").textContent = "এক্সপোর্টের জন্য Admin বা Manager রোল প্রয়োজন।";
+        return;
+      }
+      const list = getLeadsStore();
+      const lines = [
+        "ID,Name,Company,Phone,Segment,Value_BDT,Stage,Followup",
+        ...list.map(l =>
+          [l.id, l.name, l.company, l.phone, l.segment, l.valueBdt, l.stage, l.followup]
+            .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")
+        )
+      ];
+      triggerDownload("trtt-clientflow-leads-export.csv", lines.join("\n"), "text/csv;charset=utf-8;");
+      document.getElementById("ieStatusMsg").style.color = "#34D399";
+      document.getElementById("ieStatusMsg").textContent = list.length + "টি রেকর্ড CSV হিসেবে এক্সপোর্ট হয়েছে।";
+      if (typeof window.recordClientflowAudit === "function") {
+        window.recordClientflowAudit("Lead / Deal", "Exported " + list.length + " lead record(s) to CSV.");
+      }
+    });
+
+    document.getElementById("ieExportAllJsonBtn").addEventListener("click", () => {
+      if (typeof window.hasClientflowPermission === "function" && !window.hasClientflowPermission("export")) {
+        document.getElementById("ieStatusMsg").style.color = "#F472B6";
+        document.getElementById("ieStatusMsg").textContent = "ব্যাকআপ এক্সপোর্টের জন্য Admin বা Manager রোল প্রয়োজন।";
+        return;
+      }
+      const list = getLeadsStore();
+      triggerDownload(
+        "trtt-clientflow-full-backup.json",
+        JSON.stringify({ exportedAt: new Date().toISOString(), count: list.length, leads: list }, null, 2),
+        "application/json;charset=utf-8;"
+      );
+      document.getElementById("ieStatusMsg").style.color = "#34D399";
+      document.getElementById("ieStatusMsg").textContent = "JSON ব্যাকআপ ফাইল ডাউনলোড হয়েছে।";
+    });
+
+    window.refreshImportExportEngine();
+  })();
+</script>
