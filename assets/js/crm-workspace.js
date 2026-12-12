@@ -105,7 +105,7 @@
       <div class="crm-workspace">
         <div class="page-heading"><div><p class="eyebrow">CUSTOMER RELATIONSHIP MANAGEMENT</p><h1>ClientFlow <span>CRM.</span></h1><p class="subheading">A focused view of relationships, ownership and next actions.</p></div><span class="preview-pill"><i></i> LOCAL PREVIEW DATA</span></div>
         <div class="crm-demo-note"><span>◇</span><div><strong>Preview workspace only.</strong> Records below are fictional sample data. Changes remain in this browser session and are not saved to a server or database.</div></div>
-        <div class="crm-toolbar"><div class="crm-toolbar-copy"><h2>Customer directory</h2><p>Find the relationship, understand its status, and see who owns the next step.</p></div><div class="crm-actions"><label class="sr-only" for="crm-search">Search customers</label><input id="crm-search" class="crm-search" type="search" placeholder="Search name, contact or ID…"><label class="sr-only" for="crm-status">Filter by status</label><select id="crm-status" class="crm-filter"><option>All</option><option>Active</option><option>Lead</option><option>Inactive</option></select><button id="crm-add" class="crm-primary" type="button">＋ Add customer</button></div></div>
+        <div class="crm-toolbar"><div class="crm-toolbar-copy"><h2>Customer directory</h2><p>Find the relationship, understand its status, and see who owns the next step.</p></div><div class="crm-actions"><label class="sr-only" for="crm-search">Search customers</label><input id="crm-search" class="crm-search" type="search" placeholder="Search name, contact or ID…"><label class="sr-only" for="crm-status">Filter by status</label><select id="crm-status" class="crm-filter"><option>All</option><option>Active</option><option>Lead</option><option>Inactive</option></select><button id="crm-export" class="crm-secondary" type="button" aria-label="Export filtered customer records as CSV">↓ Export CSV</button><button id="crm-add" class="crm-primary" type="button">＋ Add customer</button></div></div>
         <div class="crm-summary"><div class="crm-stat"><span>Total records</span><strong id="crm-total">0</strong></div><div class="crm-stat"><span>Active customers</span><strong id="crm-active">0</strong></div><div class="crm-stat"><span>Qualified leads</span><strong id="crm-leads">0</strong></div><div class="crm-stat"><span>Inactive</span><strong id="crm-inactive">0</strong></div></div>
         <section class="crm-followup">
           <div class="crm-followup-head"><div><p class="eyebrow">RELATIONSHIP OPERATIONS</p><h2>Follow-up desk</h2><p>Keep the next customer action visible and owned.</p></div><div class="crm-followup-tools"><span id="crm-task-count">0 tasks</span><button id="crm-add-task" class="crm-primary" type="button">＋ New follow-up</button></div></div>
@@ -123,6 +123,15 @@
     byId("crm-search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderRows();});
     byId("crm-status").addEventListener("change",e=>{status=e.target.value;renderRows();});
     byId("crm-add").addEventListener("click",()=>byId("crm-add-dialog").showModal());
+    byId("crm-export").addEventListener("click",()=>{
+      const rows=visible();
+      if(!rows.length){toast("No customer records match the current filters.");return;}
+      if(!window.CLIENTFLOW_CRM_EXPORT){toast("CSV export is unavailable in this preview.");return;}
+      const csv=window.CLIENTFLOW_CRM_EXPORT.toCSV(rows),blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+      const date=new Date(),stamp=[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+      link.href=url;link.download="trtt-clientflow-customers-"+stamp+".csv";link.hidden=true;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      toast("Exported "+rows.length+" current preview record(s).");
+    });
     byId("crm-cancel-add").addEventListener("click",()=>byId("crm-add-dialog").close());
     byId("crm-add-form").addEventListener("submit",e=>{
       e.preventDefault();const form=e.currentTarget,values=new FormData(form);
