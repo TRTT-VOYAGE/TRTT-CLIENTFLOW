@@ -48,7 +48,7 @@ test("normalizes a valid ClientFlow workspace snapshot", () => {
 });
 
 test("rejects unsupported schema versions and invalid customer records", () => {
-  assert.equal(persistence.normalizeSnapshot({ ...snapshot(), schemaVersion: 2 }), null);
+  assert.equal(persistence.normalizeSnapshot({ ...snapshot(), schemaVersion: 4 }), null);
   const invalid = snapshot();
   invalid.customers[0].status = "Admin";
   assert.equal(persistence.normalizeSnapshot(invalid), null);
@@ -78,7 +78,7 @@ test("returns a safe failure when browser storage is unavailable", () => {
 
 test("exports a portable JSON backup with the schema version", () => {
   const exported = JSON.parse(persistence.exportJSON(snapshot()));
-  assert.equal(exported.schemaVersion, 1);
+  assert.equal(exported.schemaVersion, 3);
   assert.equal(exported.customers[0].id, "CF-1");
   assert.ok(exported.exportedAt);
 });
@@ -86,7 +86,7 @@ test("exports a portable JSON backup with the schema version", () => {
 
 test("migrates schema v1 backups with an empty opportunity collection", () => {
   const legacy = persistence.normalizeSnapshot(snapshot());
-  assert.equal(legacy.schemaVersion, 2);
+  assert.equal(legacy.schemaVersion, 3);
   assert.deepEqual(Array.from(legacy.opportunities), []);
 });
 
@@ -95,6 +95,8 @@ test("accepts valid customer-linked opportunities in schema v2", () => {
   current.schemaVersion = 2;
   current.opportunities = [{id:"CF-O-1",customerId:"CF-1",title:"Annual service agreement",owner:"Sales",stage:"Proposal",currency:"EUR",amount:1250,expectedCloseAt:"2027-01-15T12:00:00.000Z"}];
   const normalized = persistence.normalizeSnapshot(current);
+  assert.equal(normalized.schemaVersion, 3);
+  assert.deepEqual(Array.from(normalized.segments), []);
   assert.equal(normalized.opportunities[0].stage, "Proposal");
   assert.equal(normalized.opportunities[0].amount, 1250);
 });
@@ -110,4 +112,59 @@ test("rejects orphaned, duplicate and invalid opportunities", () => {
   const item = {id:"CF-O-1",customerId:"CF-1",title:"Deal",stage:"Discovery",currency:"BDT",amount:10};
   duplicate.opportunities = [item,{...item}];
   assert.equal(persistence.normalizeSnapshot(duplicate), null);
+});
+
+
+test("migrates schema v2 backups with opportunities and no custom segments", () => {
+  const prior = snapshot();
+  prior.schemaVersion = 2;
+  prior.opportunities = [{id:"CF-O-1",customerId:"CF-1",title:"Renewal",owner:"Sales",stage:"Discovery",currency:"EUR",amount:800,expectedCloseAt:"2027-02-01T12:00:00.000Z"}];
+  const migrated = persistence.normalizeSnapshot(prior);
+  assert.equal(migrated.schemaVersion, 3);
+  assert.equal(migrated.opportunities.length, 1);
+  assert.deepEqual(Array.from(migrated.segments), []);
+});
+
+test("accepts valid saved custom segments in schema v3", () => {
+  const current = snapshot();
+  current.schemaVersion = 3;
+  current.opportunities = [];
+  current.segments = [{id:"CF-S-1",name:"Sales-owned leads",match:"all",rules:[
+    {field:"status",operator:"equals",value:"Lead"},
+    {field:"owner",operator:"contains",value:"Sales"}
+  ]}];
+  const normalized = persistence.normalizeSnapshot(current);
+  assert.equal(normalized.segments[0].name, "Sales-owned leads");
+  assert.equal(normalized.segments[0].rules.length, 2);
+});
+
+test("rejects malformed, oversized and duplicate custom segment definitions", () => {
+  const base = snapshot();
+  base.schemaVersion = 3; base.opportunities = [];
+  base.segments = [{id:"CF-S-1",name:"Bad status",match:"all",rules:[{field:"status",operator:"contains",value:"Lead"}]}];
+  assert.equal(persistence.normalizeSnapshot(base), null);
+  const tooMany = snapshot(); tooMany.schemaVersion = 3; tooMany.opportunities = [];
+  tooMany.segments = [{id:"CF-S-1",name:"Too many",match:"all",rules:Array.from({length:6},()=>({field:"owner",operator:"equals",value:"Sales"}))}];
+  assert.equal(persistence.normalizeSnapshot(tooMany), null);
+  const duplicate = snapshot(); duplicate.schemaVersion = 3; duplicate.opportunities = [];
+  const definition = {id:"CF-S-1",name:"Duplicate",match:"any",rules:[{field:"owner",operator:"equals",value:"Sales"}]};
+  duplicate.segments = [definition,{...definition}];
+  assert.equal(persistence.normalizeSnapshot(duplicate), null);
+});
+
+
+test("rejects duplicate custom segment names regardless of ID", () => {
+  const current = snapshot(); current.schemaVersion = 3; current.opportunities = [];
+  const first = {id:"CF-S-1",name:"VIP customers",match:"all",rules:[{field:"status",operator:"equals",value:"Active"}]};
+  const second = {...first,id:"CF-S-2",name:"vip customers"};
+  current.segments = [first,second];
+  assert.equal(persistence.normalizeSnapshot(current), null);
+});
+
+
+test("rejects non-array optional backup collections", () => {
+  const invalidOpportunities = snapshot(); invalidOpportunities.opportunities = "not-an-array";
+  assert.equal(persistence.normalizeSnapshot(invalidOpportunities), null);
+  const invalidSegments = snapshot(); invalidSegments.segments = {};
+  assert.equal(persistence.normalizeSnapshot(invalidSegments), null);
 });
