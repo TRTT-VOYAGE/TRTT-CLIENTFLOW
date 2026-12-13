@@ -22,7 +22,7 @@ This repository is part of the TRTT Voyage Cosmic GitOps Crown. The six hubs sha
 | Discovery | [GitHub SEO Spider Web](https://github.com/TRTT-VOYAGE/GitHub-SEO-Spider-Web-) | Discovery |
 | Governance | [TheRules](https://github.com/TRTT-VOYAGE/TheRules) | Governance |
 
-**HUMAN LEADS. AI ASSISTS. GITHUB PROVES.**  
+**HUMAN LEADS. AI ASSISTS. GITHUB PROVES.**
 [Master Cosmic GitOps Crown artwork](https://github.com/TRTT-VOYAGE/DR-DK-SOVEREIGN-AI-OS/blob/main/TRTT%20Voyage_%20Cosmic%20GitOps%20Crown.png)
 
 <div align="center">
