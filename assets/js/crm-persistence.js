@@ -14,11 +14,14 @@
   const MAX_CUSTOMERS = 5000;
   const MAX_TASKS = 10000;
   const MAX_OPPORTUNITIES = 10000;
+  const MAX_SEGMENTS = 50;
   const MAX_AUDIT = 500;
   const STATUSES = new Set(["Active", "Lead", "Inactive"]);
   const TASK_STATUSES = new Set(["Open", "In Progress", "Done", "Cancelled"]);
   const OPPORTUNITY_STAGES = new Set(["Qualification", "Discovery", "Proposal", "Negotiation", "Won", "Lost"]);
   const CURRENCIES = new Set(["BDT", "EUR", "USD"]);
+  const SEGMENT_FIELDS = new Set(["status", "owner", "type", "email", "phone", "emailMarketing", "smsMarketing"]);
+  const SEGMENT_OPERATORS = new Set(["equals", "contains"]);
   const PREFS = new Set(["unknown", "granted", "withdrawn"]);
 
   const isObject = value => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -75,12 +78,32 @@
     return { id, customerId, title, owner, stage, currency, amount, expectedCloseAt };
   }
 
+  function normalizeSegment(value) {
+    if (!isObject(value)) return null;
+    const id = clean(value.id, 80), name = clean(value.name, 48);
+    const match = value.match === "any" ? "any" : value.match === "all" ? "all" : null;
+    if (!id || !name || !match || !Array.isArray(value.rules) || value.rules.length < 1 || value.rules.length > 5) return null;
+    const rules = value.rules.map(rule => {
+      if (!isObject(rule) || !SEGMENT_FIELDS.has(rule.field) || !SEGMENT_OPERATORS.has(rule.operator)) return null;
+      if (["status", "emailMarketing", "smsMarketing"].includes(rule.field) && rule.operator !== "equals") return null;
+      const fieldValue = clean(rule.value, 120);
+      if (!fieldValue) return null;
+      if (rule.field === "status" && !STATUSES.has(fieldValue)) return null;
+      if (["emailMarketing", "smsMarketing"].includes(rule.field) && !PREFS.has(fieldValue)) return null;
+      return { field: rule.field, operator: rule.operator, value: fieldValue };
+    });
+    if (rules.some(rule => !rule)) return null;
+    return { id, name, match, rules };
+  }
+
   function normalizeSnapshot(value) {
-    if (!isObject(value) || ![1, VERSION].includes(value.schemaVersion)) return null;
+    if (!isObject(value) || ![1, 2, VERSION].includes(value.schemaVersion)) return null;
     if (!Array.isArray(value.customers) || !Array.isArray(value.tasks) || !Array.isArray(value.audit)) return null;
     if (value.customers.length > MAX_CUSTOMERS || value.tasks.length > MAX_TASKS || value.audit.length > MAX_AUDIT) return null;
-    if (value.schemaVersion === VERSION && !Array.isArray(value.opportunities)) return null;
+    if (value.schemaVersion >= 2 && !Array.isArray(value.opportunities)) return null;
     if (Array.isArray(value.opportunities) && value.opportunities.length > MAX_OPPORTUNITIES) return null;
+    if (value.schemaVersion === VERSION && !Array.isArray(value.segments)) return null;
+    if (Array.isArray(value.segments) && value.segments.length > MAX_SEGMENTS) return null;
 
     const customers = value.customers.map(normalizeCustomer);
     if (customers.some(item => !item)) return null;
@@ -96,6 +119,11 @@
     if (opportunities.some(item => !item)) return null;
     const opportunityIds = new Set(opportunities.map(item => item.id));
     if (opportunityIds.size !== opportunities.length) return null;
+
+    const segments = (value.segments || []).map(normalizeSegment);
+    if (segments.some(item => !item)) return null;
+    const segmentIds = new Set(segments.map(item => item.id));
+    if (segmentIds.size !== segments.length) return null;
 
     const timeline = Object.create(null);
     if (value.timeline !== undefined && !isObject(value.timeline)) return null;
@@ -131,6 +159,7 @@
       customers,
       tasks,
       opportunities,
+      segments,
       timeline,
       audit
     };
@@ -178,6 +207,7 @@
     KEY,
     VERSION,
     normalizeSnapshot,
+    normalizeSegment,
     load,
     save,
     exportJSON
