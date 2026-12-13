@@ -186,7 +186,7 @@
     }
     renderRows();renderTasks();
     renderPipeline();
-    toast("Backup merged: "+addedCustomers+" customers, "+addedTasks+" follow-ups, "+addedOpportunities+" opportunities and "+addedSegments+" custom segments and "+addedInteractions+" interactions added. Existing IDs were preserved.");
+    toast("Backup merged: "+addedCustomers+" customers, "+addedTasks+" follow-ups, "+addedOpportunities+" opportunities and "+addedSegments+" custom segments, and "+addedInteractions+" interactions added. Existing IDs were preserved.");
   }
   function formatDue(value){const date=new Date(value);return Number.isNaN(date.getTime())?"Invalid due date":new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}).format(date);}
   function renderTasks(){
