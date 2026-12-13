@@ -34,6 +34,7 @@ A premium, mobile-first business command experience with a distinctive TRTT desi
 - In-session activity stream that records actual navigation events in this browser tab.
 - Explicit connection and implementation status: local front-end active; server, authentication and live business data not connected.
 - Independent CRM customer workspace preview with search, status filtering, actionable quick segments (leads, active accounts, unassigned ownership and unrecorded communication preferences), in-memory add-customer flow, safe filtered CSV export, duplicate-prevention checks and session-only communication preference controls.
+- Saved custom customer segments with up to five validated rules, ALL/ANY matching, dynamic counts, safe combination with search/status filters, and browser-local JSON backup/import. The five original quick segments remain available.
 - Customer-linked Sales Pipeline with six validated stages, BDT/EUR/USD opportunity amounts, expected-close dates, and inclusion in the same versioned JSON backup/persistence contract (browser-local only).
 - CRM follow-up command queue with due-date-derived overdue state, owner/priority, workflow transitions and session-only task creation.
 - Customer-profile interaction notes for Call, Email, Meeting and Note, with newest-first session timeline and safe text rendering; notes are not persisted or audit evidence.
@@ -46,6 +47,6 @@ Open index.html in a modern browser. No build step, package installation, API ke
 
 ## Truthful status
 
-This is an interactive static front-end, **not a production SaaS backend**. The clock and activity feed are live only within the local browser session. CRM preview records, follow-up tasks, sales opportunities and interaction notes are browser-local and are not saved to a server or database. Dashboard counts are calculated from those same preview objects. Authentication, authorization enforcement, tenant isolation, durable storage, audit persistence, billing, integrations, server-side business metrics, production deployment and monitoring are not implemented or verified.
+This is an interactive static front-end, **not a production SaaS backend**. The clock and activity feed are live only within the local browser session. CRM preview records, follow-up tasks, sales opportunities, custom segment definitions and interaction notes are browser-local and are not saved to a server or database. Dashboard counts are calculated from those same preview objects. Authentication, authorization enforcement, tenant isolation, durable storage, audit persistence, billing, integrations, server-side business metrics, production deployment and monitoring are not implemented or verified.
 
 **Owner:** ABU TAHER — TRTT-VOYAGE
