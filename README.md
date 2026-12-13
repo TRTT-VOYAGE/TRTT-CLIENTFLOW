@@ -1,5 +1,32 @@
 <div align="center">
 
+<img src="https://raw.githubusercontent.com/TRTT-VOYAGE/DR-DK-SOVEREIGN-AI-OS/main/TRTT%20Voyage_%20Cosmic%20GitOps%20Crown.png" alt="TRTT Voyage Cosmic GitOps Crown — shared brand identity and six-hub operating network" width="100%" />
+
+<h2>TRTT VOYAGE · COSMIC GITOPS CROWN</h2>
+<p><strong>ONE BRAND · SIX OPERATIONAL HUBS · TRUTH BEFORE HYPE</strong></p>
+
+</div>
+
+
+
+## Six Operational Hubs — TRTT Voyage Network
+
+This repository is part of the TRTT Voyage Cosmic GitOps Crown. The six hubs share one brand and governance system while keeping separate technical responsibilities.
+
+| Hub | Canonical repository | Responsibility |
+|---|---|---|
+| Factory | [DR-DK SOVEREIGN AI OS](https://github.com/TRTT-VOYAGE/DR-DK-SOVEREIGN-AI-OS) | Factory |
+| CRM Product | [TRTT CLIENTFLOW](https://github.com/TRTT-VOYAGE/TRTT-CLIENTFLOW) | CRM Product |
+| Publishing | [TRTT Voyage Publishing Website](https://github.com/TRTT-VOYAGE/TRTT-Voyage-Publishing-Website) | Publishing |
+| Presentation | [TRTT Voyage Blogger Theme Design Center](https://github.com/TRTT-VOYAGE/TRTTVOYAG-BLOG-THEME-DESIGH-TEST-AND-DAILY-UPDATE-CENTER) | Presentation |
+| Discovery | [GitHub SEO Spider Web](https://github.com/TRTT-VOYAGE/GitHub-SEO-Spider-Web-) | Discovery |
+| Governance | [TheRules](https://github.com/TRTT-VOYAGE/TheRules) | Governance |
+
+**HUMAN LEADS. AI ASSISTS. GITHUB PROVES.**
+[Master Cosmic GitOps Crown artwork](https://github.com/TRTT-VOYAGE/DR-DK-SOVEREIGN-AI-OS/blob/main/TRTT%20Voyage_%20Cosmic%20GitOps%20Crown.png)
+
+<div align="center">
+
 <img src="My%20Loving%20Brother.jpeg" alt="TRTT-CLIENTFLOW — My Loving Brother" width="100%">
 <img src="spider%20web%20love.jpeg" alt="TRTT-CLIENTFLOW — Spider Web Love" width="100%">
 
@@ -76,30 +103,3 @@ For each feature, state IMPLEMENTED, PARTIAL, PLANNED, NOT TESTED or BLOCKED. Ru
 ### Owner approval
 Owner approval is required before paid services, external APIs, secrets, customer-data migrations, production integrations, deployment, destructive changes or merge. Record test commands/results, commit SHA, changed paths, PR URL and known limitations.
 
----
-
-## TRTT Voyage Diamond Hub Gallery
-
-Five coordinated visual identities for the TRTT Voyage operating hubs:
-
-### DR-DK SOVEREIGN AI OS — FACTORY
-
-![DR-DK SOVEREIGN AI OS — FACTORY](assets/brand/hub-identities/01-sovereign-ai-os.svg)
-
-### TRTT CLIENTFLOW — PRODUCT
-
-![TRTT CLIENTFLOW — PRODUCT](assets/brand/hub-identities/02-clientflow.svg)
-
-### TRTT VOYAGE PUBLISHING — EDITORIAL
-
-![TRTT VOYAGE PUBLISHING — EDITORIAL](assets/brand/hub-identities/03-publishing.svg)
-
-### BLOGGER THEME DESIGN — PRESENTATION
-
-![BLOGGER THEME DESIGN — PRESENTATION](assets/brand/hub-identities/04-blogger-theme.svg)
-
-### GITHUB SEO SPIDER WEB — DISCOVERY
-
-![GITHUB SEO SPIDER WEB — DISCOVERY](assets/brand/hub-identities/05-github-seo-spider-web.svg)
-
-> **HUMAN LEADS. AI ASSISTS. GITHUB PROVES.**
