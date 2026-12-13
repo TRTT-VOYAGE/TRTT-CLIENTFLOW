@@ -44,9 +44,9 @@ test("custom segment filters communication preferences case-insensitively",()=>{
  assert.deepEqual(segments.filter(customers,"CF-S-PREF",definitions).map(c=>c.id),["1"]);
 });
 test("rejects unsupported custom fields, enum contains and empty rules",()=>{
- assert.equal(segments.normalizeSegment({id:"x",name:"bad",match:"all",rules:[{field:"unknown",operator:"equals",value:"x"}]}),null);
- assert.equal(segments.normalizeSegment({id:"x",name:"bad",match:"all",rules:[{field:"status",operator:"contains",value:"Lead"}]}),null);
- assert.equal(segments.normalizeSegment({id:"x",name:"bad",match:"all",rules:[]}),null);
+ assert.equal(segments.normalizeSegment({id:"CF-S-x",name:"bad",match:"all",rules:[{field:"unknown",operator:"equals",value:"x"}]}),null);
+ assert.equal(segments.normalizeSegment({id:"CF-S-x",name:"bad",match:"all",rules:[{field:"status",operator:"contains",value:"Lead"}]}),null);
+ assert.equal(segments.normalizeSegment({id:"CF-S-x",name:"bad",match:"all",rules:[]}),null);
 });
 test("unknown custom segment IDs safely fall back to all customers",()=>{
  assert.equal(segments.filter(customers,"CF-S-MISSING").length,4);
