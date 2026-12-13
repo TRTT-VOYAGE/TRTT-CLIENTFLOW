@@ -122,7 +122,7 @@ The six images below are the official visual identity assets used by the six hub
 <table>
 <tr>
 <td align="center"><a href="https://github.com/TRTT-VOYAGE/DR-DK-SOVEREIGN-AI-OS/blob/main/README.md"><img src="https://raw.githubusercontent.com/TRTT-VOYAGE/DR-DK-SOVEREIGN-AI-OS/main/assets/brand/hub-identities/01-sovereign-ai-os.svg" alt="Factory — DR-DK SOVEREIGN AI OS README artwork" width="180"></a><br><sub>FACTORY · DR-DK SOVEREIGN AI OS</sub></td>
-<td align="center"><a href="https://github.com/TRTT-VOYAGE/DR-DK-SOVEREIGN-AI-OS/blob/main/README.md"><img src="https://raw.githubusercontent.com/TRTT-VOYAGE/DR-DK-SOVEREIGN-AI-OS/main/assets/brand/hub-identities/02-clientflow.svg" alt="CRM Product — TRTT CLIENTFLOW README artwork" width="180"></a><br><sub>CRM PRODUCT · TRTT-CLIENTFLOW</sub></td>
+<td align="center"><a href="https://github.com/TRTT-VOYAGE/TRTT-CLIENTFLOW/blob/main/README.md"><img src="https://raw.githubusercontent.com/TRTT-VOYAGE/DR-DK-SOVEREIGN-AI-OS/main/assets/brand/hub-identities/02-clientflow.svg" alt="CRM Product — TRTT CLIENTFLOW README artwork" width="180"></a><br><sub>CRM PRODUCT · TRTT-CLIENTFLOW</sub></td>
 <td align="center"><a href="https://github.com/TRTT-VOYAGE/TRTT-Voyage-Publishing-Website/blob/main/README.md"><img src="https://raw.githubusercontent.com/TRTT-VOYAGE/DR-DK-SOVEREIGN-AI-OS/main/assets/brand/hub-identities/03-publishing.svg" alt="Publishing — TRTT Voyage Publishing README artwork" width="180"></a><br><sub>PUBLISHING · TRTT VOYAGE</sub></td>
 </tr>
 <tr>
