@@ -21,6 +21,7 @@
   let tasks = savedWorkspace?.tasks || [];
   let opportunities = savedWorkspace?.opportunities || [];
   let customSegments = savedWorkspace?.segments || [];
+  let interactions = savedWorkspace?.interactions || [];
   let audit = savedWorkspace?.audit || [];
   let hasSavedState = Boolean(savedWorkspace);
   let query = "", status = "All", taskFilter = "All", activeCustomerId = null, segment = "all";
@@ -134,7 +135,7 @@
     if(!persistence)return false;
     const previousAudit=audit;
     audit=[{id:"CF-AUD-"+Date.now()+"-"+Math.random().toString(16).slice(2),at:new Date().toISOString(),action,entity,recordId:String(recordId||"")},...audit].slice(0,500);
-    const result=persistence.save({schemaVersion:persistence.VERSION,customers,tasks,opportunities,segments:customSegments,timeline:sampleTimeline,audit});
+    const result=persistence.save({schemaVersion:persistence.VERSION,customers,tasks,opportunities,segments:customSegments,timeline:sampleTimeline,interactions,audit});
     if(!result.ok){audit=previousAudit;toast("This browser could not save the CRM data. Export a backup before leaving this page.");return false;}
     hasSavedState=true;
     return true;
@@ -155,14 +156,16 @@
     try{incoming=persistence.normalizeSnapshot(JSON.parse(await file.text()));}
     catch{toast("The selected file is not valid JSON.");return;}
     if(!incoming){toast("Backup rejected: schema or record validation failed.");return;}
-    const nextCustomers=customers.slice(),nextTasks=tasks.slice(),nextOpportunities=opportunities.slice(),nextSegments=customSegments.slice(),nextTimeline=Object.create(null),nextAudit=audit.slice();
+    const nextCustomers=customers.slice(),nextTasks=tasks.slice(),nextOpportunities=opportunities.slice(),nextSegments=customSegments.slice(),nextInteractions=interactions.slice(),nextTimeline=Object.create(null),nextAudit=audit.slice();
     Object.entries(sampleTimeline).forEach(([id,entries])=>{nextTimeline[id]=entries.map(entry=>entry.slice());});
     const customerIds=new Set(nextCustomers.map(item=>item.id)),taskIds=new Set(nextTasks.map(item=>item.id)),opportunityIds=new Set(nextOpportunities.map(item=>item.id)),segmentIds=new Set(nextSegments.map(item=>item.id)),segmentNames=new Set(nextSegments.map(item=>item.name.toLowerCase()));
-    let addedCustomers=0,addedTasks=0,addedOpportunities=0,addedSegments=0;
+    let addedCustomers=0,addedTasks=0,addedOpportunities=0,addedSegments=0,addedInteractions=0;
     incoming.customers.forEach(item=>{if(!customerIds.has(item.id)){nextCustomers.push(item);customerIds.add(item.id);addedCustomers++;}});
     incoming.tasks.forEach(item=>{if(!taskIds.has(item.id)&&(!item.customerId||customerIds.has(item.customerId))){nextTasks.push(item);taskIds.add(item.id);addedTasks++;}});
     incoming.opportunities.forEach(item=>{if(!opportunityIds.has(item.id)&&customerIds.has(item.customerId)){nextOpportunities.push(item);opportunityIds.add(item.id);addedOpportunities++;}});
     incoming.segments.forEach(item=>{const name=item.name.toLowerCase();if(!segmentIds.has(item.id)&&!segmentNames.has(name)&&nextSegments.length<50){nextSegments.push(item);segmentIds.add(item.id);segmentNames.add(name);addedSegments++;}});
+    const interactionIds=new Set(nextInteractions.map(item=>item.id));
+    incoming.interactions.forEach(item=>{if(!interactionIds.has(item.id)&&customerIds.has(item.customerId)){nextInteractions.push(item);interactionIds.add(item.id);addedInteractions++;}});
     Object.entries(incoming.timeline).forEach(([customerId,entries])=>{
       if(!customerIds.has(customerId))return;
       const current=nextTimeline[customerId]||[],seen=new Set(current.map(entry=>JSON.stringify(entry)));
@@ -171,19 +174,19 @@
     const auditIds=new Set(nextAudit.map(item=>item.id));
     incoming.audit.forEach(item=>{if(!auditIds.has(item.id)){nextAudit.push(item);auditIds.add(item.id);}});
     const candidate=persistence.normalizeSnapshot({
-      schemaVersion:persistence.VERSION,customers:nextCustomers,tasks:nextTasks,opportunities:nextOpportunities,segments:nextSegments,timeline:nextTimeline,audit:nextAudit.slice(-500)
+      schemaVersion:persistence.VERSION,customers:nextCustomers,tasks:nextTasks,opportunities:nextOpportunities,segments:nextSegments,timeline:nextTimeline,interactions:nextInteractions,audit:nextAudit.slice(-500)
     });
     if(!candidate){toast("Backup merge exceeds workspace limits or contains invalid records. No changes were applied.");return;}
-    const previous={customers,tasks,opportunities,customSegments,timeline:sampleTimeline,audit,hasSavedState};
-    customers=candidate.customers;tasks=candidate.tasks;opportunities=candidate.opportunities;customSegments=candidate.segments;sampleTimeline=candidate.timeline;audit=candidate.audit;
+    const previous={customers,tasks,opportunities,customSegments,timeline:sampleTimeline,interactions,audit,hasSavedState};
+    customers=candidate.customers;tasks=candidate.tasks;opportunities=candidate.opportunities;customSegments=candidate.segments;sampleTimeline=candidate.timeline;interactions=candidate.interactions;audit=candidate.audit;
     if(!persistWorkspace("import","workspace","merge")){
-      customers=previous.customers;tasks=previous.tasks;opportunities=previous.opportunities;customSegments=previous.customSegments;sampleTimeline=previous.timeline;audit=previous.audit;hasSavedState=previous.hasSavedState;
+      customers=previous.customers;tasks=previous.tasks;opportunities=previous.opportunities;customSegments=previous.customSegments;sampleTimeline=previous.timeline;interactions=previous.interactions;audit=previous.audit;hasSavedState=previous.hasSavedState;
       toast("Backup could not be saved. Existing workspace data was preserved.");
       return;
     }
     renderRows();renderTasks();
     renderPipeline();
-    toast("Backup merged: "+addedCustomers+" customers, "+addedTasks+" follow-ups, "+addedOpportunities+" opportunities and "+addedSegments+" custom segments added. Existing IDs were preserved.");
+    toast("Backup merged: "+addedCustomers+" customers, "+addedTasks+" follow-ups, "+addedOpportunities+" opportunities and "+addedSegments+" custom segments and "+addedInteractions+" interactions added. Existing IDs were preserved.");
   }
   function formatDue(value){const date=new Date(value);return Number.isNaN(date.getTime())?"Invalid due date":new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}).format(date);}
   function renderTasks(){
@@ -421,5 +424,16 @@
     if(window.ClientFlowFollowups)window.ClientFlowFollowups.mount(byId("crm-followups-root"),customers);
     renderRows();renderTasks();renderPipeline();
   }
-  window.ClientFlowCRM={render,getDashboardSnapshot,openAddCustomer,openAddTask};
+  function recordInteraction(input){
+    const customerId=String(input&&input.customerId||"");
+    if(!customers.some(customer=>customer.id===customerId)||!window.CLIENTFLOW_CRM_INTERACTIONS)return false;
+    const id="CF-INT-"+Date.now()+"-"+Math.random().toString(16).slice(2);
+    const next=window.CLIENTFLOW_CRM_INTERACTIONS.addEvent(interactions,input,new Date().toISOString(),id);
+    if(!next)return false;
+    const previous=interactions;interactions=next;
+    if(!persistWorkspace("create","interaction",id)){interactions=previous;return false;}
+    return true;
+  }
+  function getInteractions(){return interactions.slice();}
+  window.ClientFlowCRM={render,getDashboardSnapshot,openAddCustomer,openAddTask,recordInteraction,getInteractions};
 })();
