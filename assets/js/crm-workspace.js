@@ -20,6 +20,7 @@
   let customers = savedWorkspace?.customers || seed.map(item=>({...item,communicationPreferences:window.CLIENTFLOW_CRM_CONSENT.createDefaults()}));
   let tasks = savedWorkspace?.tasks || [];
   let opportunities = savedWorkspace?.opportunities || [];
+  let customSegments = savedWorkspace?.segments || [];
   let audit = savedWorkspace?.audit || [];
   let hasSavedState = Boolean(savedWorkspace);
   let query = "", status = "All", taskFilter = "All", activeCustomerId = null, segment = "all";
@@ -43,7 +44,7 @@
   const byId = id => document.getElementById(id);
   const el = (tag, cls, value) => {const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node;};
   const initials = name => name.split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase();
-  function visible(){return window.CLIENTFLOW_CRM_SEGMENTS.filter(window.CLIENTFLOW_CRM_FILTER(customers,query,status),segment);}
+  function visible(){return window.CLIENTFLOW_CRM_SEGMENTS.filter(window.CLIENTFLOW_CRM_FILTER(customers,query,status),segment,customSegments);}
   function renderRows(){
     const body=byId("crm-customer-rows"), rows=visible();body.replaceChildren();
     rows.forEach(c=>{
@@ -66,7 +67,41 @@
       const count=button.querySelector("[data-segment-count]");
       if(count)count.textContent=String(segmentCounts[key]||0);
     });
+    renderCustomSegments();
   }
+  function renderCustomSegments(){
+    const root=byId("crm-custom-segment-list");if(!root)return;root.replaceChildren();
+    customSegments.forEach(definition=>{
+      const wrapper=el("div","crm-custom-segment"),button=el("button","crm-segment custom",definition.name+" · "+window.CLIENTFLOW_CRM_SEGMENTS.filter(customers,definition.id,[definition]).length),remove=el("button","crm-segment-remove","×");
+      button.type="button";button.dataset.customSegment=definition.id;button.setAttribute("aria-pressed",String(segment===definition.id));
+      remove.type="button";remove.dataset.removeSegment=definition.id;remove.setAttribute("aria-label","Delete custom segment "+definition.name);remove.title="Delete segment";
+      wrapper.append(button,remove);root.append(wrapper);
+    });
+    byId("crm-custom-segment-count").textContent=customSegments.length+" saved";
+  }
+  function addSegmentRule(defaults={}){
+    const root=byId("crm-segment-rules");if(!root||root.children.length>=5)return;
+    const row=el("div","crm-segment-rule"),field=el("select","crm-filter"),operator=el("select","crm-filter"),value=el("input","crm-search"),remove=el("button","crm-segment-rule-remove","Remove");
+    field.setAttribute("aria-label","Customer field");field.name="field";
+    [["status","Status"],["owner","Owner"],["type","Customer type"],["email","Email"],["phone","Phone"],["emailMarketing","Email preference"],["smsMarketing","SMS preference"]].forEach(([v,label])=>{const option=el("option","",label);option.value=v;field.append(option);});
+    operator.setAttribute("aria-label","Rule operator");operator.name="operator";
+    value.setAttribute("aria-label","Rule value");value.name="value";value.maxLength=120;value.required=true;value.placeholder="Value";
+    remove.type="button";remove.addEventListener("click",()=>{if(root.children.length>1)row.remove();else value.value="";});
+    const refresh=()=>{const allowed=["status","emailMarketing","smsMarketing"].includes(field.value)?["equals"]:["equals","contains"];operator.replaceChildren();allowed.forEach(v=>{const option=el("option","",v==="equals"?"is exactly":"contains");option.value=v;operator.append(option);});value.placeholder=field.value==="status"?"Active, Lead or Inactive":field.value.includes("Marketing")?"unknown, granted or withdrawn":"Enter a value";};
+    field.addEventListener("change",refresh);row.append(field,operator,value,remove);root.append(row);field.value=defaults.field||"status";refresh();operator.value=defaults.operator||"equals";value.value=defaults.value||"";
+  }
+  function saveCustomSegment(event){
+    event.preventDefault();const form=event.currentTarget,name=String(form.elements.name.value||"").trim(),match=form.elements.match.value;
+    if(customSegments.length>=50){toast("You can save up to 50 custom segments in this browser.");return;}
+    if(customSegments.some(item=>item.name.toLowerCase()===name.toLowerCase())){toast("A segment with that name already exists.");return;}
+    const rules=[...byId("crm-segment-rules").querySelectorAll(".crm-segment-rule")].map(row=>({field:row.querySelector("[name=field]").value,operator:row.querySelector("[name=operator]").value,value:row.querySelector("[name=value]").value.trim()}));
+    const definition=window.CLIENTFLOW_CRM_SEGMENTS.normalizeSegment({id:"CF-S-"+Date.now()+"-"+Math.random().toString(16).slice(2,7),name,match,rules});
+    if(!definition){toast("Segment rejected. Check its name and 1–5 valid rules.");return;}
+    const previous=customSegments,previousSelection=segment;customSegments=[...customSegments,definition];segment=definition.id;
+    if(!persistWorkspace("create","customer-segment",definition.id)){customSegments=previous;segment=previousSelection;return;}
+    form.reset();byId("crm-segment-rules").replaceChildren();addSegmentRule();renderRows();toast("Custom segment saved on this browser.");
+  }
+
   function showTimeline(customerId){
     const root=byId("crm-detail-timeline");root.replaceChildren();
     (sampleTimeline[customerId]||[]).forEach((entry,index)=>{
@@ -99,14 +134,14 @@
     if(!persistence)return false;
     const previousAudit=audit;
     audit=[{id:"CF-AUD-"+Date.now()+"-"+Math.random().toString(16).slice(2),at:new Date().toISOString(),action,entity,recordId:String(recordId||"")},...audit].slice(0,500);
-    const result=persistence.save({schemaVersion:persistence.VERSION,customers,tasks,opportunities,timeline:sampleTimeline,audit});
+    const result=persistence.save({schemaVersion:persistence.VERSION,customers,tasks,opportunities,segments:customSegments,timeline:sampleTimeline,audit});
     if(!result.ok){audit=previousAudit;toast("This browser could not save the CRM data. Export a backup before leaving this page.");return false;}
     hasSavedState=true;
     return true;
   }
   function downloadBackup(){
     const persistence=window.CLIENTFLOW_CRM_PERSISTENCE;
-    const content=persistence&&persistence.exportJSON({schemaVersion:persistence.VERSION,customers,tasks,opportunities,timeline:sampleTimeline,audit});
+    const content=persistence&&persistence.exportJSON({schemaVersion:persistence.VERSION,customers,tasks,opportunities,segments:customSegments,timeline:sampleTimeline,audit});
     if(!content){toast("A valid CRM backup could not be created.");return;}
     const blob=new Blob([content],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");
     link.href=url;link.download="trtt-clientflow-backup-"+new Date().toISOString().slice(0,10)+".json";link.hidden=true;
@@ -120,13 +155,14 @@
     try{incoming=persistence.normalizeSnapshot(JSON.parse(await file.text()));}
     catch{toast("The selected file is not valid JSON.");return;}
     if(!incoming){toast("Backup rejected: schema or record validation failed.");return;}
-    const nextCustomers=customers.slice(),nextTasks=tasks.slice(),nextOpportunities=opportunities.slice(),nextTimeline=Object.create(null),nextAudit=audit.slice();
+    const nextCustomers=customers.slice(),nextTasks=tasks.slice(),nextOpportunities=opportunities.slice(),nextSegments=customSegments.slice(),nextTimeline=Object.create(null),nextAudit=audit.slice();
     Object.entries(sampleTimeline).forEach(([id,entries])=>{nextTimeline[id]=entries.map(entry=>entry.slice());});
-    const customerIds=new Set(nextCustomers.map(item=>item.id)),taskIds=new Set(nextTasks.map(item=>item.id)),opportunityIds=new Set(nextOpportunities.map(item=>item.id));
-    let addedCustomers=0,addedTasks=0,addedOpportunities=0;
+    const customerIds=new Set(nextCustomers.map(item=>item.id)),taskIds=new Set(nextTasks.map(item=>item.id)),opportunityIds=new Set(nextOpportunities.map(item=>item.id)),segmentIds=new Set(nextSegments.map(item=>item.id)),segmentNames=new Set(nextSegments.map(item=>item.name.toLowerCase()));
+    let addedCustomers=0,addedTasks=0,addedOpportunities=0,addedSegments=0;
     incoming.customers.forEach(item=>{if(!customerIds.has(item.id)){nextCustomers.push(item);customerIds.add(item.id);addedCustomers++;}});
     incoming.tasks.forEach(item=>{if(!taskIds.has(item.id)&&(!item.customerId||customerIds.has(item.customerId))){nextTasks.push(item);taskIds.add(item.id);addedTasks++;}});
     incoming.opportunities.forEach(item=>{if(!opportunityIds.has(item.id)&&customerIds.has(item.customerId)){nextOpportunities.push(item);opportunityIds.add(item.id);addedOpportunities++;}});
+    incoming.segments.forEach(item=>{const name=item.name.toLowerCase();if(!segmentIds.has(item.id)&&!segmentNames.has(name)&&nextSegments.length<50){nextSegments.push(item);segmentIds.add(item.id);segmentNames.add(name);addedSegments++;}});
     Object.entries(incoming.timeline).forEach(([customerId,entries])=>{
       if(!customerIds.has(customerId))return;
       const current=nextTimeline[customerId]||[],seen=new Set(current.map(entry=>JSON.stringify(entry)));
@@ -135,19 +171,19 @@
     const auditIds=new Set(nextAudit.map(item=>item.id));
     incoming.audit.forEach(item=>{if(!auditIds.has(item.id)){nextAudit.push(item);auditIds.add(item.id);}});
     const candidate=persistence.normalizeSnapshot({
-      schemaVersion:persistence.VERSION,customers:nextCustomers,tasks:nextTasks,opportunities:nextOpportunities,timeline:nextTimeline,audit:nextAudit.slice(-500)
+      schemaVersion:persistence.VERSION,customers:nextCustomers,tasks:nextTasks,opportunities:nextOpportunities,segments:nextSegments,timeline:nextTimeline,audit:nextAudit.slice(-500)
     });
     if(!candidate){toast("Backup merge exceeds workspace limits or contains invalid records. No changes were applied.");return;}
-    const previous={customers,tasks,opportunities,timeline:sampleTimeline,audit,hasSavedState};
-    customers=candidate.customers;tasks=candidate.tasks;opportunities=candidate.opportunities;sampleTimeline=candidate.timeline;audit=candidate.audit;
+    const previous={customers,tasks,opportunities,customSegments,timeline:sampleTimeline,audit,hasSavedState};
+    customers=candidate.customers;tasks=candidate.tasks;opportunities=candidate.opportunities;customSegments=candidate.segments;sampleTimeline=candidate.timeline;audit=candidate.audit;
     if(!persistWorkspace("import","workspace","merge")){
-      customers=previous.customers;tasks=previous.tasks;opportunities=previous.opportunities;sampleTimeline=previous.timeline;audit=previous.audit;hasSavedState=previous.hasSavedState;
+      customers=previous.customers;tasks=previous.tasks;opportunities=previous.opportunities;customSegments=previous.customSegments;sampleTimeline=previous.timeline;audit=previous.audit;hasSavedState=previous.hasSavedState;
       toast("Backup could not be saved. Existing workspace data was preserved.");
       return;
     }
     renderRows();renderTasks();
     renderPipeline();
-    toast("Backup merged: "+addedCustomers+" customers, "+addedTasks+" follow-ups and "+addedOpportunities+" opportunities added. Existing IDs were preserved.");
+    toast("Backup merged: "+addedCustomers+" customers, "+addedTasks+" follow-ups, "+addedOpportunities+" opportunities and "+addedSegments+" custom segments added. Existing IDs were preserved.");
   }
   function formatDue(value){const date=new Date(value);return Number.isNaN(date.getTime())?"Invalid due date":new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}).format(date);}
   function renderTasks(){
@@ -243,6 +279,17 @@
           <button type="button" class="crm-segment" data-crm-segment="unassigned" aria-pressed="false">Unassigned <b data-segment-count>0</b></button>
           <button type="button" class="crm-segment" data-crm-segment="preference-review" aria-pressed="false">Preference review <b data-segment-count>0</b></button>
         </div>
+        <section class="crm-custom-segments" aria-labelledby="crm-custom-segment-title">
+          <div class="crm-custom-segment-heading"><div><h3 id="crm-custom-segment-title">Build a customer segment</h3><p>Create a reusable audience using up to five rules. All/Any controls how the rules combine.</p></div><span id="crm-custom-segment-count" class="crm-local-note">0 saved</span></div>
+          <form id="crm-custom-segment-form" class="crm-segment-builder">
+            <label>Segment name<input name="name" maxlength="48" required placeholder="e.g. High-intent SME leads"></label>
+            <label>Match<select name="match"><option value="all">All rules (AND)</option><option value="any">Any rule (OR)</option></select></label>
+            <div id="crm-segment-rules" class="crm-segment-rules"></div>
+            <div class="crm-segment-builder-actions"><button id="crm-segment-add-rule" class="crm-secondary" type="button">＋ Add rule</button><button class="crm-primary" type="submit">Save segment</button></div>
+          </form>
+          <div id="crm-custom-segment-list" class="crm-custom-segment-list" aria-live="polite"></div>
+          <p class="crm-local-note">CUSTOM SEGMENTS ARE SAVED IN THIS BROWSER ONLY · NOT SHARED BETWEEN USERS OR DEVICES</p>
+        </section>
         <div class="crm-summary"><div class="crm-stat"><span>Total records</span><strong id="crm-total">0</strong></div><div class="crm-stat"><span>Active customers</span><strong id="crm-active">0</strong></div><div class="crm-stat"><span>Qualified leads</span><strong id="crm-leads">0</strong></div><div class="crm-stat"><span>Inactive</span><strong id="crm-inactive">0</strong></div></div>
         <section class="crm-pipeline" aria-labelledby="crm-pipeline-title">
           <div class="crm-followup-head"><div><p class="eyebrow">REVENUE PIPELINE</p><h2 id="crm-pipeline-title">Sales opportunities</h2><p>Track customer-linked opportunities through a clear local pipeline.</p></div><span id="crm-opportunity-count" class="crm-local-note">0 opportunities</span></div>
@@ -276,6 +323,15 @@
     byId("crm-search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderRows();});
     byId("crm-status").addEventListener("change",e=>{status=e.target.value;renderRows();});
     byId("crm-segment-bar").addEventListener("click",e=>{const button=e.target.closest("[data-crm-segment]");if(!button)return;segment=button.dataset.crmSegment;renderRows();});
+    byId("crm-segment-add-rule").addEventListener("click",()=>{if(byId("crm-segment-rules").children.length>=5){toast("A segment can contain up to five rules.");return;}addSegmentRule();});
+    byId("crm-custom-segment-form").addEventListener("submit",saveCustomSegment);
+    byId("crm-custom-segment-list").addEventListener("click",event=>{
+      const select=event.target.closest("[data-custom-segment]");if(select){segment=select.dataset.customSegment;renderRows();return;}
+      const remove=event.target.closest("[data-remove-segment]");if(!remove)return;
+      const previous=customSegments,previousSelection=segment;customSegments=customSegments.filter(item=>item.id!==remove.dataset.removeSegment);if(segment===remove.dataset.removeSegment)segment="all";
+      if(!persistWorkspace("delete","customer-segment",remove.dataset.removeSegment)){customSegments=previous;segment=previousSelection;return;}renderRows();toast("Custom segment removed from this browser.");
+    });
+    addSegmentRule();
     byId("crm-add").addEventListener("click",openAddCustomer);
     byId("crm-export").addEventListener("click",()=>{
       const rows=visible();
