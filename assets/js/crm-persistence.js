@@ -99,6 +99,8 @@
   function normalizeSnapshot(value) {
     if (!isObject(value) || ![1, 2, VERSION].includes(value.schemaVersion)) return null;
     if (!Array.isArray(value.customers) || !Array.isArray(value.tasks) || !Array.isArray(value.audit)) return null;
+    if (value.opportunities !== undefined && !Array.isArray(value.opportunities)) return null;
+    if (value.segments !== undefined && !Array.isArray(value.segments)) return null;
     if (value.customers.length > MAX_CUSTOMERS || value.tasks.length > MAX_TASKS || value.audit.length > MAX_AUDIT) return null;
     if (value.schemaVersion >= 2 && !Array.isArray(value.opportunities)) return null;
     if (Array.isArray(value.opportunities) && value.opportunities.length > MAX_OPPORTUNITIES) return null;
