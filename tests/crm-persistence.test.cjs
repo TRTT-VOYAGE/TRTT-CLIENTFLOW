@@ -151,3 +151,12 @@ test("rejects malformed, oversized and duplicate custom segment definitions", ()
   duplicate.segments = [definition,{...definition}];
   assert.equal(persistence.normalizeSnapshot(duplicate), null);
 });
+
+
+test("rejects duplicate custom segment names regardless of ID", () => {
+  const current = snapshot(); current.schemaVersion = 3; current.opportunities = [];
+  const first = {id:"CF-S-1",name:"VIP customers",match:"all",rules:[{field:"status",operator:"equals",value:"Active"}]};
+  const second = {...first,id:"CF-S-2",name:"vip customers"};
+  current.segments = [first,second];
+  assert.equal(persistence.normalizeSnapshot(current), null);
+});
