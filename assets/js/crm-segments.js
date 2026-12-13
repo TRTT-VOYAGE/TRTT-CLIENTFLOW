@@ -11,7 +11,7 @@
     const id=typeof value.id==="string"?value.id.trim():"";
     const name=typeof value.name==="string"?value.name.trim():"";
     const match=value.match;
-    if(!id||id.length>80||!name||name.length>48||!["all","any"].includes(match)||!Array.isArray(value.rules)||value.rules.length<1||value.rules.length>5)return null;
+    if(!id||!id.startsWith("CF-S-")||id.length>80||!name||name.length>48||!["all","any"].includes(match)||!Array.isArray(value.rules)||value.rules.length<1||value.rules.length>5)return null;
     const rules=value.rules.map(rule=>{
       if(!rule||typeof rule!=="object"||Array.isArray(rule)||!FIELDS.has(rule.field)||!OPERATORS.has(rule.operator))return null;
       if(ENUM_FIELDS.has(rule.field)&&rule.operator!=="equals")return null;
