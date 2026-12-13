@@ -82,7 +82,7 @@
     if (!isObject(value)) return null;
     const id = clean(value.id, 80), name = clean(value.name, 48);
     const match = value.match === "any" ? "any" : value.match === "all" ? "all" : null;
-    if (!id || !name || !match || !Array.isArray(value.rules) || value.rules.length < 1 || value.rules.length > 5) return null;
+    if (!id || !id.startsWith("CF-S-") || !name || !match || !Array.isArray(value.rules) || value.rules.length < 1 || value.rules.length > 5) return null;
     const rules = value.rules.map(rule => {
       if (!isObject(rule) || !SEGMENT_FIELDS.has(rule.field) || !SEGMENT_OPERATORS.has(rule.operator)) return null;
       if (["status", "emailMarketing", "smsMarketing"].includes(rule.field) && rule.operator !== "equals") return null;
@@ -123,7 +123,8 @@
     const segments = (value.segments || []).map(normalizeSegment);
     if (segments.some(item => !item)) return null;
     const segmentIds = new Set(segments.map(item => item.id));
-    if (segmentIds.size !== segments.length) return null;
+    const segmentNames = new Set(segments.map(item => item.name.toLowerCase()));
+    if (segmentIds.size !== segments.length || segmentNames.size !== segments.length) return null;
 
     const timeline = Object.create(null);
     if (value.timeline !== undefined && !isObject(value.timeline)) return null;
