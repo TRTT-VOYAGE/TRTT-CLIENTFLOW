@@ -9,7 +9,7 @@ const integrationContext={window:{CLIENTFLOW_CRM_CONSENT:{createDefaults:()=>({e
 vm.runInNewContext(fs.readFileSync("assets/js/crm-workspace.js","utf8"),integrationContext,{filename:"assets/js/crm-workspace.js"});
 const crmFilter=integrationContext.window.CLIENTFLOW_CRM_FILTER;
 const customers=[
- {id:"1",status:"Active",owner:"Sales Team",communicationPreferences:{emailMarketing:"granted",smsMarketing:"withdrawn"}},
+ {id:"1",status:"Active",owner:"Sales Team",communicationPreferences:{emailMarketing:"GRANTED",smsMarketing:"withdrawn"}},
  {id:"2",status:"Lead",owner:" Unassigned ",communicationPreferences:{emailMarketing:"unknown",smsMarketing:"unknown"}},
  {id:"3",status:"Lead",owner:"A. Taher",communicationPreferences:{emailMarketing:"granted",smsMarketing:"unknown"}},
  {id:"4",status:"Inactive",owner:"Sales Team",communicationPreferences:{emailMarketing:"withdrawn",smsMarketing:"withdrawn"}}
