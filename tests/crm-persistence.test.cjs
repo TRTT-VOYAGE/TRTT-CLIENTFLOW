@@ -160,3 +160,11 @@ test("rejects duplicate custom segment names regardless of ID", () => {
   current.segments = [first,second];
   assert.equal(persistence.normalizeSnapshot(current), null);
 });
+
+
+test("rejects non-array optional backup collections", () => {
+  const invalidOpportunities = snapshot(); invalidOpportunities.opportunities = "not-an-array";
+  assert.equal(persistence.normalizeSnapshot(invalidOpportunities), null);
+  const invalidSegments = snapshot(); invalidSegments.segments = {};
+  assert.equal(persistence.normalizeSnapshot(invalidSegments), null);
+});
