@@ -222,3 +222,25 @@
 .crm-opportunity-stage{min-width:0;width:100%}
 @media(max-width:900px){.crm-opportunity-form{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-opportunity-row{grid-template-columns:minmax(0,1fr) minmax(100px,.7fr)}}
 @media(max-width:520px){.crm-opportunity-form{grid-template-columns:1fr}.crm-opportunity-row{grid-template-columns:1fr}.crm-pipeline-metrics strong{font-size:20px}}
+
+
+/* T-34 — saved, rule-based customer segmentation */
+.crm-custom-segments{display:grid;gap:12px;padding:clamp(15px,2vw,21px);border:1px solid #303a60;border-radius:16px;background:linear-gradient(145deg,#171d39,#11152d 78%)}
+.crm-custom-segment-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.crm-custom-segment-heading h3{font-size:15px;color:var(--text)}
+.crm-custom-segment-heading p{margin-top:5px;color:var(--muted);font-size:11px;line-height:1.55}
+.crm-segment-builder{display:grid;grid-template-columns:minmax(180px,1.3fr) minmax(150px,.7fr);gap:10px;align-items:end}
+.crm-segment-builder>label{display:grid;gap:5px;color:var(--muted);font-size:10px}
+.crm-segment-builder input,.crm-segment-builder select{width:100%;min-width:0;min-height:40px;padding:0 10px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface-2);color:var(--text);font:inherit}
+.crm-segment-rules{grid-column:1/-1;display:grid;gap:8px}
+.crm-segment-rule{display:grid;grid-template-columns:minmax(110px,.9fr) minmax(105px,.8fr) minmax(140px,1.2fr) auto;gap:8px;align-items:center}
+.crm-segment-rule .crm-filter,.crm-segment-rule .crm-search{width:100%;min-width:0;height:40px}
+.crm-segment-rule-remove,.crm-segment-remove{min-height:36px;padding:0 10px;border:1px solid #59617e;border-radius:9px;background:#11152d;color:#cbd5e1;font-size:10px;cursor:pointer}
+.crm-segment-builder-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.crm-custom-segment-list{display:flex;flex-wrap:wrap;gap:8px}
+.crm-custom-segment{display:flex;align-items:center;gap:4px;padding:3px;border:1px solid #303a60;border-radius:12px;background:#0b0e1c66}
+.crm-custom-segment .crm-segment{min-height:34px;padding:0 10px;border:0;background:transparent}
+.crm-custom-segment .crm-segment[aria-pressed=true]{background:#d6a54218;color:#f0cc7a}
+.crm-custom-segment .crm-segment-remove{width:28px;min-height:28px;padding:0;border-color:transparent;color:#94a3b8;font-size:17px}
+.crm-custom-segment .crm-segment-remove:hover,.crm-segment-rule-remove:hover{border-color:#e98baf;color:#f5b5cf}
+@media(max-width:640px){.crm-segment-rule{grid-template-columns:1fr 1fr}.crm-segment-rule .crm-search{grid-column:1/-1}.crm-segment-rule-remove{grid-column:1/-1}.crm-segment-builder{grid-template-columns:1fr}.crm-segment-builder-actions{justify-content:stretch}.crm-segment-builder-actions button{flex:1}.crm-custom-segment-heading{flex-direction:column}}
