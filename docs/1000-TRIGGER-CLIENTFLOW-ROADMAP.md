@@ -1,7 +1,7 @@
 # TRTT-CLIENTFLOW — Integrated Product Roadmap
 
-**Program:** 100,000-trigger integrated ClientFlow + DR-DK SOVEREIGN AI OS program  
-**Repository:** `TRTT-VOYAGE/TRTT-CLIENTFLOW`  
+**Program:** 100,000-trigger integrated ClientFlow + DR-DK SOVEREIGN AI OS program
+**Repository:** `TRTT-VOYAGE/TRTT-CLIENTFLOW`
 **Status:** Roadmap and initial source-audit snapshot; implementation status must be verified per trigger.
 
 ## Product mission
