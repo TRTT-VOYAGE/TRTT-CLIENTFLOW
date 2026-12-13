@@ -35,12 +35,11 @@
     return rule.operator==="contains"?actual.includes(expected):actual===expected;
   }
   function matches(customer,key,definitions=[]){
-    const selected=KEYS.has(key)?key:"all";
-    if(selected==="all")return true;
-    if(selected==="leads")return customer.status==="Lead";
-    if(selected==="active")return customer.status==="Active";
-    if(selected==="unassigned")return String(customer.owner||"").trim().toLowerCase()==="unassigned";
-    if(selected==="preference-review"){
+    if(KEYS.has(key)){
+      if(key==="all")return true;
+      if(key==="leads")return customer.status==="Lead";
+      if(key==="active")return customer.status==="Active";
+      if(key==="unassigned")return String(customer.owner||"").trim().toLowerCase()==="unassigned";
       const preferences=customer.communicationPreferences||{};
       return (preferences.emailMarketing||"unknown")==="unknown"||(preferences.smsMarketing||"unknown")==="unknown";
     }
