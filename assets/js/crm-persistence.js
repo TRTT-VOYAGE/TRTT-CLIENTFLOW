@@ -10,12 +10,14 @@
   "use strict";
 
   const KEY = "trtt.clientflow.crm.workspace.v1";
-  const VERSION = 3;
+  const VERSION = 4;
   const MAX_CUSTOMERS = 5000;
   const MAX_TASKS = 10000;
   const MAX_OPPORTUNITIES = 10000;
   const MAX_SEGMENTS = 50;
   const MAX_AUDIT = 500;
+  const MAX_INTERACTIONS = 20000;
+  const INTERACTION_TYPES = new Set(["Call", "Email", "Meeting", "Note"]);
   const STATUSES = new Set(["Active", "Lead", "Inactive"]);
   const TASK_STATUSES = new Set(["Open", "In Progress", "Done", "Cancelled"]);
   const OPPORTUNITY_STAGES = new Set(["Qualification", "Discovery", "Proposal", "Negotiation", "Won", "Lost"]);
@@ -97,14 +99,17 @@
   }
 
   function normalizeSnapshot(value) {
-    if (!isObject(value) || ![1, 2, VERSION].includes(value.schemaVersion)) return null;
+    if (!isObject(value) || ![1, 2, 3, VERSION].includes(value.schemaVersion)) return null;
     if (!Array.isArray(value.customers) || !Array.isArray(value.tasks) || !Array.isArray(value.audit)) return null;
     if (value.opportunities !== undefined && !Array.isArray(value.opportunities)) return null;
     if (value.segments !== undefined && !Array.isArray(value.segments)) return null;
     if (value.customers.length > MAX_CUSTOMERS || value.tasks.length > MAX_TASKS || value.audit.length > MAX_AUDIT) return null;
     if (value.schemaVersion >= 2 && !Array.isArray(value.opportunities)) return null;
     if (Array.isArray(value.opportunities) && value.opportunities.length > MAX_OPPORTUNITIES) return null;
-    if (value.schemaVersion === VERSION && !Array.isArray(value.segments)) return null;
+    if (value.schemaVersion >= 3 && !Array.isArray(value.segments)) return null;
+    if (value.schemaVersion === VERSION && !Array.isArray(value.interactions)) return null;
+    if (value.interactions !== undefined && !Array.isArray(value.interactions)) return null;
+    if (Array.isArray(value.interactions) && value.interactions.length > MAX_INTERACTIONS) return null;
     if (Array.isArray(value.segments) && value.segments.length > MAX_SEGMENTS) return null;
 
     const customers = value.customers.map(normalizeCustomer);
@@ -142,6 +147,18 @@
       timeline[customerId] = entries;
     }
 
+    const interactions = (value.interactions || []).map(item => {
+      if (!isObject(item)) return null;
+      const id = clean(item.id, 100), customerId = clean(item.customerId, 64);
+      const type = INTERACTION_TYPES.has(item.type) ? item.type : null;
+      const summary = clean(item.summary, 1200), occurredAt = clean(item.occurredAt, 64);
+      if (!id || !customerId || !customerIds.has(customerId) || !type || !summary || !occurredAt || !Number.isFinite(Date.parse(occurredAt))) return null;
+      return { id, customerId, type, summary, occurredAt: new Date(occurredAt).toISOString() };
+    });
+    if (interactions.some(item => !item)) return null;
+    const interactionIds = new Set(interactions.map(item => item.id));
+    if (interactionIds.size !== interactions.length) return null;
+
     const audit = value.audit.map(item => {
       if (!isObject(item)) return null;
       const id = clean(item.id, 100);
@@ -164,6 +181,7 @@
       opportunities,
       segments,
       timeline,
+      interactions,
       audit
     };
   }
