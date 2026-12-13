@@ -16,7 +16,7 @@
   return [event,...current];
  }
  window.CLIENTFLOW_CRM_INTERACTIONS={TYPES,createEvent,forCustomer,addEvent};
- let events=[],sequence=0;
+
  function activeCustomerId(){
   const node=document.getElementById("crm-detail-id"),match=node&&node.textContent.match(/^([A-Z0-9-]+)/);
   return match?match[1]:"";
@@ -24,8 +24,8 @@
  function renderEvents(){
   const root=document.getElementById("crm-session-interaction-list");if(!root)return;
   root.replaceChildren();
-  const rows=forCustomer(events,activeCustomerId());
-  if(!rows.length){const empty=document.createElement("li");empty.className="crm-interaction-empty";empty.textContent="No session notes recorded for this customer yet.";root.append(empty);return;}
+  const api=window.ClientFlowCRM,rows=forCustomer(api&&api.getInteractions?api.getInteractions():[],activeCustomerId());
+  if(!rows.length){const empty=document.createElement("li");empty.className="crm-interaction-empty";empty.textContent="No saved interactions for this customer yet.";root.append(empty);return;}
   rows.forEach(event=>{
    const item=document.createElement("li"),heading=document.createElement("div"),type=document.createElement("strong"),date=document.createElement("time"),summary=document.createElement("p");
    item.className="crm-interaction-item";heading.className="crm-interaction-heading";type.textContent=event.type;date.dateTime=event.occurredAt;
@@ -37,13 +37,13 @@
   const dialog=document.getElementById("crm-detail-dialog"),timeline=document.querySelector("#crm-detail-dialog .crm-profile-timeline");
   if(!dialog||!timeline||dialog.querySelector("#crm-session-interaction-log"))return;
   const section=document.createElement("section");section.id="crm-session-interaction-log";section.className="crm-interaction-log";section.setAttribute("aria-labelledby","crm-session-interaction-title");
-  section.innerHTML='<p class="eyebrow">SESSION NOTES</p><h4 id="crm-session-interaction-title">Log a customer interaction</h4><p class="crm-local-note">Notes stay in this browser session only. Do not enter passwords, payment details or sensitive personal information.</p><form id="crm-session-interaction-form" class="crm-interaction-form"><label>Interaction type<select name="type" required><option value="Call">Call</option><option value="Email">Email</option><option value="Meeting">Meeting</option><option value="Note">Note</option></select></label><label>What happened?<textarea name="summary" required maxlength="1200" rows="3" placeholder="Add a concise relationship note…"></textarea></label><div class="crm-form-actions"><button type="submit" class="crm-primary">＋ Add session note</button></div><p id="crm-session-interaction-status" class="crm-local-note" role="status" aria-live="polite"></p></form><ol id="crm-session-interaction-list" class="crm-interaction-list"></ol>';
+  section.innerHTML='<p class="eyebrow">RELATIONSHIP HISTORY</p><h4 id="crm-session-interaction-title">Log a customer interaction</h4><p class="crm-local-note">Interactions are saved in this browser and included in JSON backups. They are not synced to a server. Do not enter passwords, payment details or sensitive personal information.</p><form id="crm-session-interaction-form" class="crm-interaction-form"><label>Interaction type<select name="type" required><option value="Call">Call</option><option value="Email">Email</option><option value="Meeting">Meeting</option><option value="Note">Note</option></select></label><label>What happened?<textarea name="summary" required maxlength="1200" rows="3" placeholder="Add a concise relationship note…"></textarea></label><div class="crm-form-actions"><button type="submit" class="crm-primary">＋ Save interaction</button></div><p id="crm-session-interaction-status" class="crm-local-note" role="status" aria-live="polite"></p></form><ol id="crm-session-interaction-list" class="crm-interaction-list"></ol>';
   timeline.insertAdjacentElement("afterend",section);
   section.querySelector("form").addEventListener("submit",event=>{
    event.preventDefault();const form=event.currentTarget,values=new FormData(form),customerId=activeCustomerId();
-   const input={customerId,type:String(values.get("type")||""),summary:String(values.get("summary")||"")},id="CF-INT-"+Date.now()+"-"+(++sequence),next=addEvent(events,input,new Date().toISOString(),id),status=section.querySelector("#crm-session-interaction-status");
-   if(!next){status.textContent="Please select a valid interaction type and enter a note (maximum 1,200 characters).";return;}
-   events=next;form.elements.summary.value="";status.textContent="Session note added. It will disappear when this page session ends.";renderEvents();
+   const input={customerId,type:String(values.get("type")||""),summary:String(values.get("summary")||"")},status=section.querySelector("#crm-session-interaction-status"),api=window.ClientFlowCRM;
+   if(!api||!api.recordInteraction||!api.recordInteraction(input)){status.textContent="Interaction could not be saved. Check the customer and browser storage, then try again.";return;}
+   form.elements.summary.value="";status.textContent="Interaction saved in this browser. Export a JSON backup to keep a separate copy.";renderEvents();
   });
   renderEvents();
  }

@@ -37,7 +37,7 @@ A premium, mobile-first business command experience with a distinctive TRTT desi
 - Saved custom customer segments with up to five validated rules, ALL/ANY matching, dynamic counts, safe combination with search/status filters, and browser-local JSON backup/import. The five original quick segments remain available.
 - Customer-linked Sales Pipeline with six validated stages, BDT/EUR/USD opportunity amounts, expected-close dates, and inclusion in the same versioned JSON backup/persistence contract (browser-local only).
 - CRM follow-up command queue with due-date-derived overdue state, owner/priority, workflow transitions and session-only task creation.
-- Customer-profile interaction notes for Call, Email, Meeting and Note, with newest-first session timeline and safe text rendering; notes are not persisted or audit evidence.
+- Customer-profile relationship history for Call, Email, Meeting and Note, saved in browser-local storage and included in validated JSON backups; newest-first display and safe text rendering. These notes are not server-synced or immutable audit evidence.
 - Keyboard navigation, focus-visible styling, mobile drawer handling and reduced-motion support.
 - Zero-dependency Node.js tests for navigation, CRM filtering, session utilities, interaction-note validation and dashboard summary calculations.
 
