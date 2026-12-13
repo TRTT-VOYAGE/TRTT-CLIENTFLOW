@@ -95,7 +95,7 @@ test("accepts valid customer-linked opportunities in schema v2", () => {
   current.schemaVersion = 2;
   current.opportunities = [{id:"CF-O-1",customerId:"CF-1",title:"Annual service agreement",owner:"Sales",stage:"Proposal",currency:"EUR",amount:1250,expectedCloseAt:"2027-01-15T12:00:00.000Z"}];
   const normalized = persistence.normalizeSnapshot(current);
-  assert.equal(normalized.schemaVersion, 3);
+  assert.equal(normalized.schemaVersion, 4);
   assert.deepEqual(Array.from(normalized.segments), []);
   assert.equal(normalized.opportunities[0].stage, "Proposal");
   assert.equal(normalized.opportunities[0].amount, 1250);
@@ -120,7 +120,7 @@ test("migrates schema v2 backups with opportunities and no custom segments", () 
   prior.schemaVersion = 2;
   prior.opportunities = [{id:"CF-O-1",customerId:"CF-1",title:"Renewal",owner:"Sales",stage:"Discovery",currency:"EUR",amount:800,expectedCloseAt:"2027-02-01T12:00:00.000Z"}];
   const migrated = persistence.normalizeSnapshot(prior);
-  assert.equal(migrated.schemaVersion, 3);
+  assert.equal(migrated.schemaVersion, 4);
   assert.equal(migrated.opportunities.length, 1);
   assert.deepEqual(Array.from(migrated.segments), []);
 });
@@ -167,4 +167,18 @@ test("rejects non-array optional backup collections", () => {
   assert.equal(persistence.normalizeSnapshot(invalidOpportunities), null);
   const invalidSegments = snapshot(); invalidSegments.segments = {};
   assert.equal(persistence.normalizeSnapshot(invalidSegments), null);
+});
+
+
+test("migrates schema v3 backups without losing saved customer segments", () => {
+ const prior=snapshot();prior.schemaVersion=3;prior.opportunities=[];prior.segments=[];
+ const migrated=persistence.normalizeSnapshot(prior);assert.equal(migrated.schemaVersion,4);assert.deepEqual(Array.from(migrated.interactions),[]);
+});
+test("accepts valid customer-linked relationship interactions", () => {
+ const current=snapshot();current.schemaVersion=4;current.opportunities=[];current.segments=[];current.interactions=[{id:"CF-INT-1",customerId:"CF-1",type:"Call",summary:"Discussed renewal",occurredAt:"2026-12-13T10:00:00.000Z"}];
+ assert.equal(persistence.normalizeSnapshot(current).interactions[0].summary,"Discussed renewal");
+});
+test("rejects orphaned, duplicate and unsupported interaction events", () => {
+ const base=snapshot();base.schemaVersion=4;base.opportunities=[];base.segments=[];const event={id:"CF-INT-1",customerId:"CF-1",type:"Email",summary:"Sent proposal",occurredAt:"2026-12-13T10:00:00.000Z"};
+ base.interactions=[{...event,customerId:"CF-MISSING"}];assert.equal(persistence.normalizeSnapshot(base),null);base.interactions=[event,{...event}];assert.equal(persistence.normalizeSnapshot(base),null);base.interactions=[{...event,type:"SMS"}];assert.equal(persistence.normalizeSnapshot(base),null);
 });
