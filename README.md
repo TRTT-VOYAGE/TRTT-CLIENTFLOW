@@ -33,7 +33,7 @@ A premium, mobile-first business command experience with a distinctive TRTT desi
 - Live local clock and elapsed browser-session timer.
 - In-session activity stream that records actual navigation events in this browser tab.
 - Explicit connection and implementation status: local front-end active; server, authentication and live business data not connected.
-- Independent CRM customer workspace preview with search, status filtering, actionable quick segments (leads, active accounts, unassigned ownership and unrecorded communication preferences), in-memory add-customer flow, safe filtered CSV export, duplicate-prevention checks and session-only communication preference controls.
+- Independent CRM customer workspace preview with search, status filtering, actionable quick segments (leads, active accounts, unassigned ownership and unrecorded communication preferences), browser-local add-customer flow, safe filtered CSV export, duplicate-prevention checks and browser-local communication preference controls.
 - Saved custom customer segments with up to five validated rules, ALL/ANY matching, dynamic counts, safe combination with search/status filters, and browser-local JSON backup/import. The five original quick segments remain available.
 - Customer-linked Sales Pipeline with six validated stages, BDT/EUR/USD opportunity amounts, expected-close dates, and inclusion in the same versioned JSON backup/persistence contract (browser-local only).
 - CRM follow-up command queue with due-date-derived overdue state, owner/priority, workflow transitions and session-only task creation.
