@@ -10,7 +10,7 @@
   "use strict";
 
   const KEY = "trtt.clientflow.crm.workspace.v1";
-  const VERSION = 2;
+  const VERSION = 3;
   const MAX_CUSTOMERS = 5000;
   const MAX_TASKS = 10000;
   const MAX_OPPORTUNITIES = 10000;
