@@ -75,3 +75,31 @@ For each feature, state IMPLEMENTED, PARTIAL, PLANNED, NOT TESTED or BLOCKED. Ru
 
 ### Owner approval
 Owner approval is required before paid services, external APIs, secrets, customer-data migrations, production integrations, deployment, destructive changes or merge. Record test commands/results, commit SHA, changed paths, PR URL and known limitations.
+
+---
+
+## TRTT Voyage Diamond Hub Gallery
+
+Five coordinated visual identities for the TRTT Voyage operating hubs:
+
+### DR-DK SOVEREIGN AI OS — FACTORY
+
+![DR-DK SOVEREIGN AI OS — FACTORY](assets/brand/hub-identities/01-sovereign-ai-os.svg)
+
+### TRTT CLIENTFLOW — PRODUCT
+
+![TRTT CLIENTFLOW — PRODUCT](assets/brand/hub-identities/02-clientflow.svg)
+
+### TRTT VOYAGE PUBLISHING — EDITORIAL
+
+![TRTT VOYAGE PUBLISHING — EDITORIAL](assets/brand/hub-identities/03-publishing.svg)
+
+### BLOGGER THEME DESIGN — PRESENTATION
+
+![BLOGGER THEME DESIGN — PRESENTATION](assets/brand/hub-identities/04-blogger-theme.svg)
+
+### GITHUB SEO SPIDER WEB — DISCOVERY
+
+![GITHUB SEO SPIDER WEB — DISCOVERY](assets/brand/hub-identities/05-github-seo-spider-web.svg)
+
+> **HUMAN LEADS. AI ASSISTS. GITHUB PROVES.**
