@@ -1,52 +1,25 @@
-<div align="center">
+undefined
 
-<img src="My%20Loving%20Brother.jpeg" alt="TRTT-CLIENTFLOW — My Loving Brother" width="100%">
-<img src="spider%20web%20love.jpeg" alt="TRTT-CLIENTFLOW — Spider Web Love" width="100%">
+## Operational Contract — ClientFlow Product
 
-</div>
+**System role:** customer-facing CRM/product workspace. ClientFlow is an independent product source of truth; DR-DK SOVEREIGN AI OS may coordinate and prepare changes but is not a ClientFlow runtime dependency.
 
-# TRTT CLIENTFLOW — Diamond Command Experience
+### Product workflow
+- Keep customer, account, lead, opportunity, follow-up and interaction-note behavior within this repository's product boundaries.
+- Keep preview/browser-local data clearly distinguished from durable server-side business records.
+- Document data fields, validation, ownership, retention and export behavior before introducing persistent customer data or external integrations.
+- Preserve keyboard accessibility, mobile behavior, safe rendering and privacy boundaries when changing UI workflows.
 
-**An independent TRTT-VOYAGE enterprise product.**
+### GitOps change lifecycle
+Inspect → plan → feature branch → implement → run relevant tests → inspect diff → read back → PR → Owner review/merge → post-merge verification. No direct default-branch writes or automatic merge.
 
-TRTT-CLIENTFLOW is developed and released as a standalone product. It is not a skin, fork, module, deployment target, or runtime dependency of DR-DK-SAAS-NEW.
+### Input / output contract
+- **Inputs:** Owner-approved product requirements, existing UI/domain contracts, test fixtures and documented integration specifications.
+- **Outputs:** tested product changes, updated data/UI contracts, regression evidence and a review-ready PR.
+- **External services:** authentication, database, billing, messaging, analytics and production APIs remain unconnected or unverified unless separately demonstrated with authorized live tests.
 
-## Product direction
+### Quality gates and truthful status
+For each feature, state IMPLEMENTED, PARTIAL, PLANNED, NOT TESTED or BLOCKED. Run the repository's relevant Node.js tests and any additional checks required by changed code. Do not describe browser-local preview records as live customer data, or this static front end as production SaaS.
 
-A premium, mobile-first business command experience with a distinctive TRTT design language. CRM, ERP, and Smart Invoice are separate product workspaces under one coherent ClientFlow experience, with clear domain and data boundaries.
-
-## Independence and cost rules
-
-- This repository is the sole source of truth for ClientFlow.
-- No runtime imports, shared database, deployment coupling, or release dependency on DR-DK-SAAS-NEW.
-- No copied third-party source without provenance, license, security, and Owner approval.
-- No paid service, external API, secret, or production integration without Owner approval.
-- No GitHub Actions workflow is required for the current static front-end.
-- Preview records are never represented as verified business data.
-
-## Current implementation
-
-- Responsive Diamond Command navigation and nested product menu.
-- CRM-driven Command Center pulse: customer, active-account, lead, open follow-up and overdue counts are derived from the current local CRM preview records—not hard-coded business KPIs.
-- Prioritized next-action queue with overdue work first, plus direct Open CRM, Add customer and Create follow-up actions.
-- Command-palette shortcuts for adding a customer and creating a follow-up.
-- Live local clock and elapsed browser-session timer.
-- In-session activity stream that records actual navigation events in this browser tab.
-- Explicit connection and implementation status: local front-end active; server, authentication and live business data not connected.
-- Independent CRM customer workspace preview with search, status filtering, actionable quick segments (leads, active accounts, unassigned ownership and unrecorded communication preferences), browser-local add-customer flow, safe filtered CSV export, duplicate-prevention checks and browser-local communication preference controls.
-- Saved custom customer segments with up to five validated rules, ALL/ANY matching, dynamic counts, safe combination with search/status filters, and browser-local JSON backup/import. The five original quick segments remain available.
-- Customer-linked Sales Pipeline with six validated stages, BDT/EUR/USD opportunity amounts, expected-close dates, and inclusion in the same versioned JSON backup/persistence contract (browser-local only).
-- CRM follow-up command queue with due-date-derived overdue state, owner/priority, workflow transitions and session-only task creation.
-- Customer-profile relationship history for Call, Email, Meeting and Note, saved in browser-local storage and included in validated JSON backups; newest-first display and safe text rendering. These notes are not server-synced or immutable audit evidence.
-- Keyboard navigation, focus-visible styling, mobile drawer handling and reduced-motion support.
-- Zero-dependency Node.js tests for navigation, CRM filtering, session utilities, interaction-note validation and dashboard summary calculations.
-
-## Run locally
-
-Open index.html in a modern browser. No build step, package installation, API key, or network service is required.
-
-## Truthful status
-
-This is an interactive static front-end, **not a production SaaS backend**. The clock and activity feed are live only within the local browser session. CRM preview records, follow-up tasks, sales opportunities, custom segment definitions and interaction notes are browser-local and are not saved to a server or database. Dashboard counts are calculated from those same preview objects. Authentication, authorization enforcement, tenant isolation, durable storage, audit persistence, billing, integrations, server-side business metrics, production deployment and monitoring are not implemented or verified.
-
-**Owner:** ABU TAHER — TRTT-VOYAGE
+### Owner approval
+Owner approval is required before paid services, external APIs, secrets, customer-data migrations, production integrations, deployment, destructive changes or merge. Record test commands/results, commit SHA, changed paths, PR URL and known limitations.
