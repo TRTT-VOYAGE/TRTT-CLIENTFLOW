@@ -12,7 +12,7 @@
 - Restricts membership administration to the workspace owner; authenticated members cannot grant themselves Owner.
 - Adds `WITH CHECK` validation to lead updates and validates assigned users against workspace membership.
 - Adds composite `(workspace_id, lead_id)` foreign keys for interactions and tasks to prevent cross-workspace relationships.
-- Makes interaction history and audit logs append-only for authenticated RLS access.
+- Makes authenticated interaction history append-only; authenticated clients cannot insert, update or delete audit rows.
 - Replaces the initial broad/incomplete policies with explicit workspace, membership, lead, task, interaction and audit policies.
 
 ## Migration file
@@ -55,8 +55,8 @@ Before applying, take a verified database backup and confirm a restore path. Do 
 | Actor | Allowed | Must be denied |
 |---|---|---|
 | Viewer | Read workspace data | Create, update or delete CRM records; append interactions/audit events |
-| Sales_Agent | Read; create/update leads and tasks; append interactions/audit events | Delete leads/tasks; manage memberships |
-| Admin | Read; create/update/delete leads and tasks; append interactions/audit events | Add, change or remove workspace memberships |
+| Sales_Agent | Read; create/update leads and tasks; append interaction history | Delete leads/tasks; write audit rows; manage memberships |
+| Admin | Read; create/update/delete leads and tasks; append interaction history | Write audit rows; add, change or remove workspace memberships |
 | Workspace Owner | Manage workspace and non-owner memberships; CRM management | Remove or demote the Owner membership through ordinary member policies |
 
 Also verify:
@@ -66,7 +66,7 @@ Also verify:
 3. A lead update cannot move a row into a workspace the actor cannot edit.
 4. An assignee must be a member or owner of the same workspace.
 5. A task or interaction cannot reference a lead in another workspace.
-6. Authenticated users cannot update or delete interaction history or audit rows.
+6. Authenticated users cannot update/delete interaction history or read/write audit rows beyond workspace-scoped SELECT; audit writes require a trusted server-side writer.
 7. A Viewer cannot write, even when calling the database API directly rather than using the UI.
 8. Owner membership transfer is not implemented; use a separately reviewed transfer workflow if required.
 
@@ -78,7 +78,7 @@ Run locally from the repository root:
 node --test tests/schema-security-contract.test.cjs
 ```
 
-The test checks the migration's security contract and policy structure. It is **not** a substitute for PostgreSQL execution, Supabase RLS tests, or two-tenant negative tests.
+The test checks the migration's security contract and policy structure. It is **not** a substitute for PostgreSQL execution, Supabase RLS tests, or two-tenant negative tests. The trusted server-side audit writer is not implemented by this migration; audit rows are not yet certified as immutable against service-role or table-owner access.
 
 ## Cost and governance
 
