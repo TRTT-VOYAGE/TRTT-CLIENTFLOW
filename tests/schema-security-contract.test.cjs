@@ -73,7 +73,8 @@ test("interaction history and audit logs have no authenticated update/delete pol
   assert.doesNotMatch(sql, /CREATE POLICY [^;]+ ON public\.cf_interactions FOR (?:UPDATE|DELETE|ALL)/i);
   assert.doesNotMatch(sql, /CREATE POLICY [^;]+ ON public\.cf_audit_logs FOR (?:UPDATE|DELETE|ALL)/i);
   assert.match(sql, /CREATE POLICY cf_interactions_insert_member[\s\S]*?logged_by = auth\.uid\(\)/);
-  assert.match(sql, /CREATE POLICY cf_audit_logs_insert_member[\s\S]*?actor_id = auth\.uid\(\)/);
+  assert.doesNotMatch(sql, /CREATE POLICY [^;]+ ON public\\.cf_audit_logs FOR INSERT/i);
+  assert.match(sql, /REVOKE INSERT, UPDATE, DELETE ON public\\.cf_audit_logs FROM anon, authenticated/);
 });
 
 test("legacy permissive policies are explicitly removed before replacements", () => {
