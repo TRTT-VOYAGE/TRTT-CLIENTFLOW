@@ -78,7 +78,7 @@ test("returns a safe failure when browser storage is unavailable", () => {
 
 test("exports a portable JSON backup with the schema version", () => {
   const exported = JSON.parse(persistence.exportJSON(snapshot()));
-  assert.equal(exported.schemaVersion, 3);
+  assert.equal(exported.schemaVersion, 4);
   assert.equal(exported.customers[0].id, "CF-1");
   assert.ok(exported.exportedAt);
 });
@@ -86,7 +86,7 @@ test("exports a portable JSON backup with the schema version", () => {
 
 test("migrates schema v1 backups with an empty opportunity collection", () => {
   const legacy = persistence.normalizeSnapshot(snapshot());
-  assert.equal(legacy.schemaVersion, 3);
+  assert.equal(legacy.schemaVersion, 4);
   assert.deepEqual(Array.from(legacy.opportunities), []);
 });
 
