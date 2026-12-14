@@ -61,12 +61,56 @@ AS $$
     );
 $$;
 
+CREATE OR REPLACE FUNCTION public.can_cf_edit(ws_id uuid)
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+STABLE
+SET search_path = pg_catalog, public
+AS $
+  SELECT auth.uid() IS NOT NULL
+    AND (
+      public.is_cf_workspace_owner(ws_id)
+      OR EXISTS (
+        SELECT 1
+        FROM public.cf_members AS m
+        WHERE m.workspace_id = ws_id
+          AND m.user_id = auth.uid()
+          AND m.role IN ('Owner', 'Admin', 'Sales_Agent')
+      )
+    );
+$;
+
+CREATE OR REPLACE FUNCTION public.can_cf_manage(ws_id uuid)
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+STABLE
+SET search_path = pg_catalog, public
+AS $
+  SELECT auth.uid() IS NOT NULL
+    AND (
+      public.is_cf_workspace_owner(ws_id)
+      OR EXISTS (
+        SELECT 1
+        FROM public.cf_members AS m
+        WHERE m.workspace_id = ws_id
+          AND m.user_id = auth.uid()
+          AND m.role IN ('Owner', 'Admin')
+      )
+    );
+$;
+
 REVOKE ALL ON FUNCTION public.is_cf_workspace_owner(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.is_cf_member(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.is_cf_member_user(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.can_cf_edit(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.can_cf_manage(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_cf_workspace_owner(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.is_cf_member(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.is_cf_member_user(uuid, uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.can_cf_edit(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.can_cf_manage(uuid) TO authenticated;
 
 -- Every newly created workspace receives its owner membership in the same transaction.
 CREATE OR REPLACE FUNCTION public.cf_bootstrap_workspace_owner()
@@ -119,6 +163,8 @@ $$;
 ALTER TABLE public.cf_interactions
   DROP CONSTRAINT IF EXISTS cf_interactions_lead_id_fkey;
 ALTER TABLE public.cf_interactions
+  DROP CONSTRAINT IF EXISTS cf_interactions_workspace_lead_fkey;
+ALTER TABLE public.cf_interactions
   ADD CONSTRAINT cf_interactions_workspace_lead_fkey
   FOREIGN KEY (workspace_id, lead_id)
   REFERENCES public.cf_leads (workspace_id, id)
@@ -126,6 +172,8 @@ ALTER TABLE public.cf_interactions
 
 ALTER TABLE public.cf_tasks
   DROP CONSTRAINT IF EXISTS cf_tasks_lead_id_fkey;
+ALTER TABLE public.cf_tasks
+  DROP CONSTRAINT IF EXISTS cf_tasks_workspace_lead_fkey;
 ALTER TABLE public.cf_tasks
   ADD CONSTRAINT cf_tasks_workspace_lead_fkey
   FOREIGN KEY (workspace_id, lead_id)
@@ -226,22 +274,22 @@ CREATE POLICY cf_leads_select_member
 CREATE POLICY cf_leads_insert_member
   ON public.cf_leads FOR INSERT
   WITH CHECK (
-    public.is_cf_member(workspace_id)
+    public.can_cf_edit(workspace_id)
     AND created_by = auth.uid()
     AND (assigned_to IS NULL OR public.is_cf_member_user(workspace_id, assigned_to))
   );
 
 CREATE POLICY cf_leads_update_member
   ON public.cf_leads FOR UPDATE
-  USING (public.is_cf_member(workspace_id))
+  USING (public.can_cf_edit(workspace_id))
   WITH CHECK (
-    public.is_cf_member(workspace_id)
+    public.can_cf_edit(workspace_id)
     AND (assigned_to IS NULL OR public.is_cf_member_user(workspace_id, assigned_to))
   );
 
 CREATE POLICY cf_leads_delete_member
   ON public.cf_leads FOR DELETE
-  USING (public.is_cf_member(workspace_id));
+  USING (public.can_cf_manage(workspace_id));
 
 CREATE POLICY cf_interactions_select_member
   ON public.cf_interactions FOR SELECT
@@ -251,7 +299,7 @@ CREATE POLICY cf_interactions_select_member
 CREATE POLICY cf_interactions_insert_member
   ON public.cf_interactions FOR INSERT
   WITH CHECK (
-    public.is_cf_member(workspace_id)
+    public.can_cf_edit(workspace_id)
     AND logged_by = auth.uid()
   );
 
@@ -262,21 +310,21 @@ CREATE POLICY cf_tasks_select_member
 CREATE POLICY cf_tasks_insert_member
   ON public.cf_tasks FOR INSERT
   WITH CHECK (
-    public.is_cf_member(workspace_id)
+    public.can_cf_edit(workspace_id)
     AND (assigned_to IS NULL OR public.is_cf_member_user(workspace_id, assigned_to))
   );
 
 CREATE POLICY cf_tasks_update_member
   ON public.cf_tasks FOR UPDATE
-  USING (public.is_cf_member(workspace_id))
+  USING (public.can_cf_edit(workspace_id))
   WITH CHECK (
-    public.is_cf_member(workspace_id)
+    public.can_cf_edit(workspace_id)
     AND (assigned_to IS NULL OR public.is_cf_member_user(workspace_id, assigned_to))
   );
 
 CREATE POLICY cf_tasks_delete_member
   ON public.cf_tasks FOR DELETE
-  USING (public.is_cf_member(workspace_id));
+  USING (public.can_cf_manage(workspace_id));
 
 CREATE POLICY cf_audit_logs_select_member
   ON public.cf_audit_logs FOR SELECT
@@ -286,7 +334,7 @@ CREATE POLICY cf_audit_logs_select_member
 CREATE POLICY cf_audit_logs_insert_member
   ON public.cf_audit_logs FOR INSERT
   WITH CHECK (
-    public.is_cf_member(workspace_id)
+    public.can_cf_edit(workspace_id)
     AND actor_id = auth.uid()
   );
 
