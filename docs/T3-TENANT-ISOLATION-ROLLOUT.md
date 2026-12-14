@@ -1,7 +1,7 @@
 # T-3 — Tenant Isolation Migration & Rollout Gate
 
-**Implementation status:** Migration drafted and committed on the T-3 branch.  
-**Database status:** NOT APPLIED. No Supabase project or database was accessed.  
+**Implementation status:** Migration drafted and committed on the T-3 branch.
+**Database status:** NOT APPLIED. No Supabase project or database was accessed.
 **Release status:** BLOCKED until staging and negative authorization tests pass.
 
 ## What this change hardens
