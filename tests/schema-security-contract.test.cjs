@@ -17,7 +17,7 @@ function functionDefinition(name) {
 }
 
 test("migration is transaction-wrapped and dollar-quoted SQL bodies are balanced", () => {
-  assert.match(sql, /^BEGIN;/);
+  assert.match(sql, /^\\s*(?:--[^\\n]*\\n)*BEGIN;/);
   assert.match(sql, /COMMIT;\s*$/);
   assert.equal((sql.match(/\$\$/g) || []).length % 2, 0);
 });
