@@ -218,7 +218,6 @@ DROP POLICY IF EXISTS cf_tasks_insert_member ON public.cf_tasks;
 DROP POLICY IF EXISTS cf_tasks_update_member ON public.cf_tasks;
 DROP POLICY IF EXISTS cf_tasks_delete_member ON public.cf_tasks;
 DROP POLICY IF EXISTS cf_audit_logs_select_member ON public.cf_audit_logs;
-DROP POLICY IF EXISTS cf_audit_logs_insert_member ON public.cf_audit_logs;
 
 CREATE POLICY cf_workspaces_select_member
   ON public.cf_workspaces FOR SELECT
@@ -330,12 +329,7 @@ CREATE POLICY cf_audit_logs_select_member
   ON public.cf_audit_logs FOR SELECT
   USING (public.is_cf_member(workspace_id));
 
--- Audit events can be appended by their authenticated actor, never updated/deleted by RLS.
-CREATE POLICY cf_audit_logs_insert_member
-  ON public.cf_audit_logs FOR INSERT
-  WITH CHECK (
-    public.can_cf_edit(workspace_id)
-    AND actor_id = auth.uid()
-  );
+-- Client roles cannot forge audit events. A trusted server-side writer is still required.
+REVOKE INSERT, UPDATE, DELETE ON public.cf_audit_logs FROM anon, authenticated;
 
 COMMIT;
