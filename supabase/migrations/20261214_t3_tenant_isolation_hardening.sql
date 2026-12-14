@@ -66,7 +66,7 @@ CREATE OR REPLACE FUNCTION public.prevent_cf_workspace_reassignment()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, public
-AS $
+AS $$
 BEGIN
   IF OLD.workspace_id IS DISTINCT FROM NEW.workspace_id THEN
     RAISE EXCEPTION 'ClientFlow workspace_id cannot be changed'
@@ -75,7 +75,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION public.can_cf_edit(ws_id uuid)
 RETURNS boolean
