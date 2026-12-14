@@ -61,6 +61,22 @@ AS $$
     );
 $$;
 
+-- A row's tenant identity is immutable, even for actors who belong to both tenants.
+CREATE OR REPLACE FUNCTION public.prevent_cf_workspace_reassignment()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public
+AS $
+BEGIN
+  IF OLD.workspace_id IS DISTINCT FROM NEW.workspace_id THEN
+    RAISE EXCEPTION 'ClientFlow workspace_id cannot be changed'
+      USING ERRCODE = '23514';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
 CREATE OR REPLACE FUNCTION public.can_cf_edit(ws_id uuid)
 RETURNS boolean
 LANGUAGE sql
@@ -143,6 +159,32 @@ SELECT w.id, w.owner_id, 'Owner'
 FROM public.cf_workspaces AS w
 ON CONFLICT (workspace_id, user_id)
 DO UPDATE SET role = EXCLUDED.role;
+
+-- Tenant identity must not be rewritten during UPDATE, including by multi-tenant users.
+DROP TRIGGER IF EXISTS cf_members_workspace_immutable ON public.cf_members;
+CREATE TRIGGER cf_members_workspace_immutable
+BEFORE UPDATE OF workspace_id ON public.cf_members
+FOR EACH ROW EXECUTE FUNCTION public.prevent_cf_workspace_reassignment();
+
+DROP TRIGGER IF EXISTS cf_leads_workspace_immutable ON public.cf_leads;
+CREATE TRIGGER cf_leads_workspace_immutable
+BEFORE UPDATE OF workspace_id ON public.cf_leads
+FOR EACH ROW EXECUTE FUNCTION public.prevent_cf_workspace_reassignment();
+
+DROP TRIGGER IF EXISTS cf_interactions_workspace_immutable ON public.cf_interactions;
+CREATE TRIGGER cf_interactions_workspace_immutable
+BEFORE UPDATE OF workspace_id ON public.cf_interactions
+FOR EACH ROW EXECUTE FUNCTION public.prevent_cf_workspace_reassignment();
+
+DROP TRIGGER IF EXISTS cf_tasks_workspace_immutable ON public.cf_tasks;
+CREATE TRIGGER cf_tasks_workspace_immutable
+BEFORE UPDATE OF workspace_id ON public.cf_tasks
+FOR EACH ROW EXECUTE FUNCTION public.prevent_cf_workspace_reassignment();
+
+DROP TRIGGER IF EXISTS cf_audit_logs_workspace_immutable ON public.cf_audit_logs;
+CREATE TRIGGER cf_audit_logs_workspace_immutable
+BEFORE UPDATE OF workspace_id ON public.cf_audit_logs
+FOR EACH ROW EXECUTE FUNCTION public.prevent_cf_workspace_reassignment();
 
 -- A lead is uniquely addressable within its workspace for composite relationship FKs.
 DO $$
