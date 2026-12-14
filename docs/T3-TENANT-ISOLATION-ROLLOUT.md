@@ -12,6 +12,7 @@
 - Restricts membership administration to the workspace owner; authenticated members cannot grant themselves Owner.
 - Adds `WITH CHECK` validation to lead updates and validates assigned users against workspace membership.
 - Adds composite `(workspace_id, lead_id)` foreign keys for interactions and tasks to prevent cross-workspace relationships.
+- Makes `workspace_id` immutable on member, lead, interaction, task and audit rows, including for users who belong to multiple workspaces.
 - Makes authenticated interaction history append-only; authenticated clients cannot insert, update or delete audit rows.
 - Replaces the initial broad/incomplete policies with explicit workspace, membership, lead, task, interaction and audit policies.
 
@@ -63,7 +64,7 @@ Also verify:
 
 1. Creating a workspace creates its Owner membership in the same transaction.
 2. A user in Workspace A cannot read or write Workspace B by forging IDs.
-3. A lead update cannot move a row into a workspace the actor cannot edit.
+3. A lead, task, interaction, member or audit row cannot be reassigned to another workspace, even by a user who belongs to both.
 4. An assignee must be a member or owner of the same workspace.
 5. A task or interaction cannot reference a lead in another workspace.
 6. Authenticated users cannot update/delete interaction history or read/write audit rows beyond workspace-scoped SELECT; audit writes require a trusted server-side writer.
