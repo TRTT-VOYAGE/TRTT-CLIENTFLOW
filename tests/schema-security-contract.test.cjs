@@ -78,6 +78,11 @@ test("interaction history and audit logs have no authenticated update/delete pol
   assert.match(sql, /REVOKE INSERT, UPDATE, DELETE ON public\.cf_audit_logs FROM PUBLIC, anon, authenticated/);
 });
 
+test("assignee membership lookup is scoped to the caller workspace", () => {
+  const definition = functionDefinition("is_cf_member_user");
+  assert.match(definition, /auth\.uid\(\) IS NOT NULL[\s\S]*?public\.is_cf_member\(ws_id\)/);
+});
+
 test("workspace ownership cannot be rewritten by multi-tenant members", () => {
   assert.match(sql, /CREATE OR REPLACE FUNCTION public\.prevent_cf_workspace_reassignment[\s\S]*?AS \$\$[\s\S]*?OLD\.workspace_id IS DISTINCT FROM NEW\.workspace_id[\s\S]*?ERRCODE = '23514'[\s\S]*?\n\$\$;/);
   for (const table of ["cf_members", "cf_leads", "cf_interactions", "cf_tasks", "cf_audit_logs"]) {
