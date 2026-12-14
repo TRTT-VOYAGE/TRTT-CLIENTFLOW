@@ -20,6 +20,7 @@ test("migration is transaction-wrapped and dollar-quoted SQL bodies are balanced
   assert.match(sql, /^\s*(?:--[^\n]*\n)*BEGIN;/);
   assert.match(sql, /COMMIT;\s*$/);
   assert.equal((sql.match(/\$\$/g) || []).length % 2, 0);
+  assert.doesNotMatch(sql, /^AS \$$|^\$;$/m);
 });
 
 test("every security-definer helper fixes its search path", () => {
@@ -78,7 +79,7 @@ test("interaction history and audit logs have no authenticated update/delete pol
 });
 
 test("workspace ownership cannot be rewritten by multi-tenant members", () => {
-  assert.match(sql, /CREATE OR REPLACE FUNCTION public\.prevent_cf_workspace_reassignment[\s\S]*?OLD\.workspace_id IS DISTINCT FROM NEW\.workspace_id[\s\S]*?ERRCODE = '23514'/);
+  assert.match(sql, /CREATE OR REPLACE FUNCTION public\.prevent_cf_workspace_reassignment[\s\S]*?AS \$\$[\s\S]*?OLD\.workspace_id IS DISTINCT FROM NEW\.workspace_id[\s\S]*?ERRCODE = '23514'[\s\S]*?\n\$\$;/);
   for (const table of ["cf_members", "cf_leads", "cf_interactions", "cf_tasks", "cf_audit_logs"]) {
     assert.match(sql, new RegExp("CREATE TRIGGER " + table + "_workspace_immutable[\\s\\S]*?ON public\\." + table));
   }
