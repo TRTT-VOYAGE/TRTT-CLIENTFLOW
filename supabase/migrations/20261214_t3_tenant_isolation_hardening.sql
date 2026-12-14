@@ -67,7 +67,7 @@ LANGUAGE sql
 SECURITY DEFINER
 STABLE
 SET search_path = pg_catalog, public
-AS $
+AS $$
   SELECT auth.uid() IS NOT NULL
     AND (
       public.is_cf_workspace_owner(ws_id)
@@ -79,7 +79,7 @@ AS $
           AND m.role IN ('Owner', 'Admin', 'Sales_Agent')
       )
     );
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION public.can_cf_manage(ws_id uuid)
 RETURNS boolean
@@ -87,7 +87,7 @@ LANGUAGE sql
 SECURITY DEFINER
 STABLE
 SET search_path = pg_catalog, public
-AS $
+AS $$
   SELECT auth.uid() IS NOT NULL
     AND (
       public.is_cf_workspace_owner(ws_id)
@@ -99,7 +99,7 @@ AS $
           AND m.role IN ('Owner', 'Admin')
       )
     );
-$;
+$$;
 
 REVOKE ALL ON FUNCTION public.is_cf_workspace_owner(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.is_cf_member(uuid) FROM PUBLIC;
