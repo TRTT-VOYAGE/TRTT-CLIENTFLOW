@@ -140,6 +140,16 @@
     hasSavedState=true;
     return true;
   }
+  function commitWorkspaceMutation(action,entity,recordId,apply,rollback){
+    const mutations=window.CLIENTFLOW_CRM_MUTATIONS;
+    if(!mutations||typeof mutations.commit!=="function"){
+      try{rollback();}catch{}
+      toast("Safe save handling is unavailable. No change was committed.");
+      return false;
+    }
+    return mutations.commit(apply,()=>persistWorkspace(action,entity,recordId),rollback);
+  }
+
   function downloadBackup(){
     const persistence=window.CLIENTFLOW_CRM_PERSISTENCE;
     const content=persistence&&persistence.exportJSON({schemaVersion:persistence.VERSION,customers,tasks,opportunities,segments:customSegments,timeline:sampleTimeline,audit});
@@ -367,25 +377,38 @@
         return;
       }
       let serial=1001,id;do{id="CF-"+String(serial++).padStart(4,"0");}while(customers.some(item=>item.id===id));
-      customers.unshift({id,name,contact,email,phone:phone||"Not provided",type:"Company",status:String(values.get("status")),owner:"Unassigned",updated:"Just now",communicationPreferences:window.CLIENTFLOW_CRM_CONSENT.createDefaults()});
-      sampleTimeline[id]=[["Customer created","A customer record was added in this browser-local workspace."]];
-      persistWorkspace("create","customer",id);
+      const previousCustomers=customers,previousTimeline=sampleTimeline;
+      const customer={id,name,contact,email,phone:phone||"Not provided",type:"Company",status:String(values.get("status")),owner:"Unassigned",updated:"Just now",communicationPreferences:window.CLIENTFLOW_CRM_CONSENT.createDefaults()};
+      if(!commitWorkspaceMutation("create","customer",id,
+        ()=>{customers=[customer,...customers];sampleTimeline={...sampleTimeline,[id]:[["Customer created","A customer record was added in this browser-local workspace."]]};},
+        ()=>{customers=previousCustomers;sampleTimeline=previousTimeline;}
+      ))return;
       form.reset();byId("crm-add-dialog").close();query="";status="All";segment="all";byId("crm-search").value="";byId("crm-status").value="All";renderRows();toast("Preview customer added in this session.");
     });
     byId("crm-consent-form").addEventListener("submit",e=>{
       e.preventDefault();
       const customer=customers.find(item=>item.id===activeCustomerId);if(!customer)return;
       const values=new FormData(e.currentTarget);
-      const result=window.CLIENTFLOW_CRM_CONSENT.apply(customer,{
+      const nextPreferences={
         emailMarketing:String(values.get("emailMarketing")||"unknown"),
         smsMarketing:String(values.get("smsMarketing")||"unknown")
-      },new Date().toISOString());
+      };
+      const preview={...customer,communicationPreferences:{...customer.communicationPreferences}};
+      const result=window.CLIENTFLOW_CRM_CONSENT.apply(preview,nextPreferences,new Date().toISOString());
       if(!result.changed){toast("No preference changes to save.");return;}
+      const previousPreferences=customer.communicationPreferences,previousTimeline=sampleTimeline;
       const summary="Email marketing: "+result.preferences.emailMarketing+"; SMS marketing: "+result.preferences.smsMarketing+". Session-only preview; not consent evidence.";
-      sampleTimeline[customer.id]=[["Preview preferences updated",summary],...(sampleTimeline[customer.id]||[])].slice(0,20);
+      if(!commitWorkspaceMutation("update","communication-preferences",customer.id,
+        ()=>{customer.communicationPreferences=result.preferences;sampleTimeline={...sampleTimeline,[customer.id]:[["Preview preferences updated",summary],...(sampleTimeline[customer.id]||[])].slice(0,20)};},
+        ()=>{customer.communicationPreferences=previousPreferences;sampleTimeline=previousTimeline;}
+      )){
+        byId("crm-consent-email").value=previousPreferences.emailMarketing;
+        byId("crm-consent-sms").value=previousPreferences.smsMarketing;
+        showTimeline(customer.id);
+        return;
+      }
       byId("crm-consent-updated").textContent="Preview updated "+new Date(result.preferences.updatedAt).toLocaleString();
       showTimeline(customer.id);
-      persistWorkspace("update","communication-preferences",customer.id);
       toast("Preferences saved in this browser.");
     });
     const opportunityCustomer=byId("crm-opportunity-customer");
@@ -403,19 +426,31 @@
     byId("crm-task-form").addEventListener("submit",e=>{
       e.preventDefault();const values=new FormData(e.currentTarget),title=String(values.get("title")||"").trim(),owner=String(values.get("owner")||"").trim(),dueDate=String(values.get("dueDate")||"");
       if(!title||!owner||!dueDate||!customers.some(c=>c.id===values.get("customerId")))return;
-      const taskId="CF-T-"+String(Date.now());
-      tasks.unshift({id:taskId,customerId:String(values.get("customerId")),title,owner,dueAt:new Date(dueDate+"T23:59:59").toISOString(),status:"Open"});
-      persistWorkspace("create","follow-up",taskId);
+      const taskId="CF-T-"+String(Date.now()),previousTasks=tasks;
+      const task={id:taskId,customerId:String(values.get("customerId")),title,owner,dueAt:new Date(dueDate+"T23:59:59").toISOString(),status:"Open"};
+      if(!commitWorkspaceMutation("create","follow-up",taskId,
+        ()=>{tasks=[task,...tasks];},
+        ()=>{tasks=previousTasks;}
+      ))return;
       e.currentTarget.reset();byId("crm-task-dialog").close();renderTasks();toast("Follow-up saved in this browser.");
     });
     byId("crm-task-filter").addEventListener("change",e=>{taskFilter=e.target.value;renderTasks();});
     byId("crm-task-list").addEventListener("click",e=>{
       const button=e.target.closest("[data-task-action]");if(!button)return;
       const task=tasks.find(item=>item.id===button.dataset.taskId);if(!task||!ops.canComplete(task))return;
-      if(button.dataset.taskAction==="start"&&task.status==="Open")task.status="In Progress";
-      else if(button.dataset.taskAction==="done")task.status="Done";
-      else if(button.dataset.taskAction==="cancel")task.status="Cancelled";
-      persistWorkspace("update","follow-up",task.id);
+      let nextStatus="";
+      if(button.dataset.taskAction==="start"&&task.status==="Open")nextStatus="In Progress";
+      else if(button.dataset.taskAction==="done")nextStatus="Done";
+      else if(button.dataset.taskAction==="cancel")nextStatus="Cancelled";
+      if(!nextStatus)return;
+      const previousStatus=task.status;
+      if(!commitWorkspaceMutation("update","follow-up",task.id,
+        ()=>{task.status=nextStatus;},
+        ()=>{task.status=previousStatus;}
+      )){
+        renderTasks();
+        return;
+      }
       renderTasks();
     });
     byId("crm-customer-rows").addEventListener("click",e=>{const button=e.target.closest("[data-customer-id]");if(button)showDetail(button.dataset.customerId);});
