@@ -1,6 +1,6 @@
 # T-4 — Browser Storage Failure Rollback
 
-**Scope:** Browser-local CRM preview only.  
+**Scope:** Browser-local CRM preview only.
 **Production status:** NOT PRODUCTION-READY. Server persistence, authentication and cloud backup remain unimplemented.
 
 ## Defect addressed
