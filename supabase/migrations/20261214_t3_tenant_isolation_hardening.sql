@@ -44,7 +44,9 @@ SECURITY DEFINER
 STABLE
 SET search_path = pg_catalog, public
 AS $$
-  SELECT target_user_id IS NOT NULL
+  SELECT auth.uid() IS NOT NULL
+    AND public.is_cf_member(ws_id)
+    AND target_user_id IS NOT NULL
     AND (
       EXISTS (
         SELECT 1
