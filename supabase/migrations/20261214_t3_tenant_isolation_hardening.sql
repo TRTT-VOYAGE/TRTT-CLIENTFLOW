@@ -330,6 +330,6 @@ CREATE POLICY cf_audit_logs_select_member
   USING (public.is_cf_member(workspace_id));
 
 -- Client roles cannot forge audit events. A trusted server-side writer is still required.
-REVOKE INSERT, UPDATE, DELETE ON public.cf_audit_logs FROM anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE ON public.cf_audit_logs FROM PUBLIC, anon, authenticated;
 
 COMMIT;
