@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+<title id="title">TRTT Voyage — Abu Taher, Founder and Owner</title>
+<desc id="desc">A premium navy and cyan owner identity banner for TRTT Voyage and ClientFlow.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11152D"/><stop offset="1" stop-color="#07162B"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#67E8F9"/><stop offset=".55" stop-color="#7851A9"/><stop offset="1" stop-color="#D6A542"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#67E8F9" stop-opacity=".28"/><stop offset="1" stop-color="#67E8F9" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="320" rx="26" fill="url(#bg)"/>
+<circle cx="1030" cy="120" r="260" fill="url(#glow)"/>
+<rect x="2" y="2" width="1196" height="316" rx="24" fill="none" stroke="url(#edge)" stroke-width="3"/>
+<path d="M58 90 91 34l33 56-33 56z" fill="#67E8F9" fill-opacity=".12" stroke="#67E8F9" stroke-width="3"/>
+<path d="m91 34 0 112m-33-56h66" stroke="#67E8F9" stroke-opacity=".65" stroke-width="2"/>
+<text x="160" y="76" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="4">TRTT VOYAGE</text>
+<text x="160" y="148" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="58" font-weight="800">ABU TAHER</text>
+<text x="162" y="195" fill="#D6A542" font-family="Arial,sans-serif" font-size="29" font-weight="700" letter-spacing="2">FOUNDER · OWNER · BUILDER</text>
+<text x="162" y="242" fill="#C9D8F4" font-family="Arial,sans-serif" font-size="22">Building useful products with openness, evidence and trust.</text>
+<g transform="translate(865 72)">
+  <rect width="270" height="58" rx="17" fill="#11152D" stroke="#67E8F9" stroke-width="2"/>
+  <text x="135" y="37" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle">CLIENTFLOW · CRM</text>
+  <rect y="78" width="270" height="58" rx="17" fill="#11152D" stroke="#D6A542" stroke-width="2"/>
+  <text x="135" y="115" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle">HUMAN LEADS · AI ASSISTS</text>
+</g>
+<text x="162" y="288" fill="#67E8F9" font-family="Arial,sans-serif" font-size="15" letter-spacing="3">TRUTH FIRST  /  OPEN SOURCE  /  OWNER-LED</text>
+</svg>
