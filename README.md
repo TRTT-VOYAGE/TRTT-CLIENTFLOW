@@ -187,3 +187,17 @@ The six images below are the official visual identity assets used by the six hub
 | Governance | [TheRules](https://github.com/TRTT-VOYAGE/TheRules) | Owner authority, security, licensing and change control |
 
 **HUMAN LEADS. AI ASSISTS. GITHUB PROVES.**
+
+
+## System Map Reference — CRM Product Boundary
+
+The layered TRTT Voyage architecture is documented in the [DR-DK SOVEREIGN AI OS System Map proposal, PR #596](https://github.com/TRTT-VOYAGE/DR-DK-SOVEREIGN-AI-OS/pull/596) (pending Owner review and merge). This repository records the ClientFlow-specific boundary:
+
+- **Hub role:** CRM Product.
+- **Product source of truth:** this repository owns ClientFlow's CRM, customer, lead, opportunity, follow-up, invoice and reporting product logic.
+- **OS relationship:** DR-DK SOVEREIGN AI OS may coordinate governed work and prepare changes; it is not ClientFlow's product runtime or database.
+- **Data boundary:** browser-local preview data must not be described as durable, server-side or live customer data.
+- **Integration boundary:** APIs, shared databases, billing, authentication, messaging and production integrations require explicit Owner approval and evidence from authorized tests.
+- **Change boundary:** keep product behavior in ClientFlow; use documented interfaces for any approved cross-repository integration.
+
+This README reference does not claim that planned integrations are implemented.
