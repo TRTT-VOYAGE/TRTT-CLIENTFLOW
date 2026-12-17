@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trttvoyage.com/schemas/clientflow/task-request.schema.json",
+  "title": "ClientFlow Hybrid Task Request",
+  "description": "Proposed scheduler request. The request references authorized application data and must not embed raw customer records, credentials or invoice payloads.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_ref",
+    "task_type",
+    "data_classification",
+    "execution_policy",
+    "requirements"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "task_ref": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "task_type": {
+      "enum": [
+        "business_rule",
+        "invoice_calculation",
+        "dashboard_aggregation",
+        "text_formatting",
+        "document_ocr",
+        "image_processing",
+        "model_inference",
+        "batch_compute"
+      ]
+    },
+    "data_classification": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "restricted"
+      ]
+    },
+    "execution_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "local_only",
+        "cloud_allowed",
+        "paid_compute_allowed",
+        "owner_approval_ref"
+      ],
+      "properties": {
+        "local_only": {
+          "type": "boolean",
+          "default": true
+        },
+        "cloud_allowed": {
+          "const": false,
+          "description": "Baseline is deny-by-default. Do not change without a separately approved policy and contract version."
+        },
+        "paid_compute_allowed": {
+          "const": false
+        },
+        "owner_approval_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "max_cost_minor_units": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Must remain null while paid compute is disabled."
+        }
+      }
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpu",
+        "gpu",
+        "npu",
+        "min_available_memory_bytes"
+      ],
+      "properties": {
+        "cpu": {
+          "type": "boolean"
+        },
+        "gpu": {
+          "type": "boolean"
+        },
+        "npu": {
+          "type": "boolean"
+        },
+        "min_available_memory_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "runtime": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_runtime_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "priority": {
+          "enum": [
+            "low",
+            "normal",
+            "high"
+          ]
+        }
+      }
+    },
+    "data_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256,
+      "description": "Opaque reference resolved only by an authorized application service. Never place raw customer data in this field."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "data_classification": {
+            "const": "restricted"
+          }
+        },
+        "required": [
+          "data_classification"
+        ]
+      },
+      "then": {
+        "properties": {
+          "execution_policy": {
+            "properties": {
+              "local_only": {
+                "const": true
+              },
+              "cloud_allowed": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "task_type": {
+            "const": "invoice_calculation"
+          }
+        },
+        "required": [
+          "task_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "requirements": {
+            "properties": {
+              "cpu": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

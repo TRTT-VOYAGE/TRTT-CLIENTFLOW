@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trttvoyage.com/schemas/clientflow/resource-profile.schema.json",
+  "title": "ClientFlow Hybrid Resource Profile",
+  "description": "Proposed capability-only profile for an enrolled ClientFlow edge or compute node. Contains no customer payloads or stable device identifiers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "node_ref",
+    "node_class",
+    "observed_at",
+    "capabilities",
+    "authorization"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "node_ref": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "description": "Random, revocable enrollment reference; not a serial number, IMEI, Android ID, hostname or username."
+    },
+    "node_class": {
+      "enum": [
+        "phone_edge",
+        "local_compute",
+        "cloud_compute"
+      ]
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpu",
+        "memory",
+        "gpu",
+        "npu",
+        "storage"
+      ],
+      "properties": {
+        "cpu": {
+          "$ref": "#/$defs/cpu"
+        },
+        "memory": {
+          "$ref": "#/$defs/memory"
+        },
+        "gpu": {
+          "$ref": "#/$defs/accelerator"
+        },
+        "npu": {
+          "$ref": "#/$defs/accelerator"
+        },
+        "storage": {
+          "$ref": "#/$defs/storage"
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "enum": [
+            "none",
+            "ollama",
+            "onnx_runtime",
+            "core_ml",
+            "android_nnapi",
+            "other",
+            "unknown"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "battery_percent": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "thermal_state": {
+          "enum": [
+            "nominal",
+            "fair",
+            "serious",
+            "critical",
+            "unknown"
+          ]
+        },
+        "network_state": {
+          "enum": [
+            "offline",
+            "metered",
+            "unmetered",
+            "unknown"
+          ]
+        },
+        "max_concurrent_jobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enrolled",
+        "cloud_execution_allowed"
+      ],
+      "properties": {
+        "enrolled": {
+          "type": "boolean"
+        },
+        "cloud_execution_allowed": {
+          "const": false,
+          "description": "Cloud is denied by this baseline contract. A future, separately approved contract version is required to enable it."
+        },
+        "authorization_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        }
+      }
+    }
+  },
+  "$defs": {
+    "quantity": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "cpu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "logical_processors"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "unknown",
+            "not_probed"
+          ]
+        },
+        "logical_processors": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "architecture": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64
+        }
+      }
+    },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "total_bytes",
+        "available_bytes"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "unknown",
+            "not_probed"
+          ]
+        },
+        "total_bytes": {
+          "$ref": "#/$defs/quantity"
+        },
+        "available_bytes": {
+          "$ref": "#/$defs/quantity"
+        },
+        "gpu_shared_bytes": {
+          "$ref": "#/$defs/quantity"
+        }
+      }
+    },
+    "accelerator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "vendor",
+        "model",
+        "runtime_verified"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "unknown",
+            "not_probed"
+          ]
+        },
+        "vendor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        },
+        "runtime_verified": {
+          "type": "boolean"
+        },
+        "dedicated_memory_bytes": {
+          "$ref": "#/$defs/quantity"
+        },
+        "shared_memory_bytes": {
+          "$ref": "#/$defs/quantity"
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "available_bytes"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "unknown",
+            "not_probed"
+          ]
+        },
+        "available_bytes": {
+          "$ref": "#/$defs/quantity"
+        },
+        "persistent_model_storage_allowed": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
