@@ -24,6 +24,21 @@ This repository is part of the TRTT Voyage Cosmic GitOps Crown. The six hubs sha
 | Discovery | [GitHub SEO Spider Web](https://github.com/TRTT-VOYAGE/GitHub-SEO-Spider-Web-) | Discovery |
 | Governance | [TheRules](https://github.com/TRTT-VOYAGE/TheRules) | Governance |
 
+## Public Spider Web Connection
+
+[Explore TRTT-CLIENTFLOW in the public TRTT Voyage Spider Web directory](https://trtt-voyage.github.io/TRTT-Voyage-Publishing-Website/spider-web.html).
+
+- **Registry identity:** `TRTT-VOYAGE/TRTT-CLIENTFLOW`
+- **Spider Web role:** `crm_product` — CRM Product hub
+- **Directory relationship:** `public_portfolio_listing`
+- **Connection status:** public navigation and discovery link
+- **Technical dependency:** `false`
+
+The central directory provides a public discovery path to this repository. This link is a portfolio/navigation connection only; it does not imply shared runtime services, a shared database, API integration, deployment coupling, or production data exchange. ClientFlow remains an independent product and its own source of truth.
+
+[Inspect the public Spider Web registry](https://github.com/TRTT-VOYAGE/TheRules/blob/main/registry/public-spider-web-graph.json).
+
+
 **HUMAN LEADS. AI ASSISTS. GITHUB PROVES.**
 [Master Cosmic GitOps Crown artwork](https://github.com/TRTT-VOYAGE/DR-DK-SOVEREIGN-AI-OS/blob/main/TRTT%20Voyage_%20Cosmic%20GitOps%20Crown.png)
 
@@ -174,3 +189,17 @@ The six images below are the official visual identity assets used by the six hub
 | Governance | [TheRules](https://github.com/TRTT-VOYAGE/TheRules) | Owner authority, security, licensing and change control |
 
 **HUMAN LEADS. AI ASSISTS. GITHUB PROVES.**
+
+
+## System Map Reference — CRM Product Boundary
+
+The layered TRTT Voyage architecture is documented in the [DR-DK SOVEREIGN AI OS System Map proposal, PR #596](https://github.com/TRTT-VOYAGE/DR-DK-SOVEREIGN-AI-OS/pull/596) (pending Owner review and merge). This repository records the ClientFlow-specific boundary:
+
+- **Hub role:** CRM Product.
+- **Product source of truth:** this repository owns ClientFlow's CRM, customer, lead, opportunity, follow-up, invoice and reporting product logic.
+- **OS relationship:** DR-DK SOVEREIGN AI OS may coordinate governed work and prepare changes; it is not ClientFlow's product runtime or database.
+- **Data boundary:** browser-local preview data must not be described as durable, server-side or live customer data.
+- **Integration boundary:** APIs, shared databases, billing, authentication, messaging and production integrations require explicit Owner approval and evidence from authorized tests.
+- **Change boundary:** keep product behavior in ClientFlow; use documented interfaces for any approved cross-repository integration.
+
+This README reference does not claim that planned integrations are implemented.
