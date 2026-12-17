@@ -18,7 +18,7 @@
   function normalizeResourceProfile(input) {
     if (!isRecord(input)) throw new TypeError("resource profile must be an object");
     if (input.schema_version !== "1.0") throw new TypeError("unsupported resource profile schema_version");
-    if (typeof input.node_ref !== "string" || !/^[A-Za-z0-9._:-]{8,96}$/.test(input.node_ref)) {
+    if (typeof input.node_ref !== "string" || !/^[A-Za-z0-9._:-]{8,96}$/.test(input.node_ref) || /^(?:IMEI|SERIAL|ANDROID[_-]?ID|DEVICE[_-]?ID)[-_:]/i.test(input.node_ref)) {
       throw new TypeError("node_ref must be a random, non-identifying enrollment reference");
     }
     if (!NODE_CLASSES.has(input.node_class)) throw new TypeError("unsupported node_class");
@@ -39,7 +39,7 @@
     const storage = capability(input.capabilities.storage, "storage");
 
     for (const [label, value] of [["cpu", cpu], ["memory", memory], ["gpu", gpu], ["npu", npu], ["storage", storage]]) {
-      if (value.status === "available" && value.available_bytes !== undefined &&
+      if (value.status === "available" && value.available_bytes != null &&
           (!Number.isSafeInteger(value.available_bytes) || value.available_bytes < 0)) {
         throw new TypeError(label + ".available_bytes must be a non-negative safe integer");
       }
