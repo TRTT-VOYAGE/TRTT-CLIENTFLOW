@@ -205,3 +205,8 @@ The layered TRTT Voyage architecture is documented in the [DR-DK SOVEREIGN AI OS
 - **Change boundary:** keep product behavior in ClientFlow; use documented interfaces for any approved cross-repository integration.
 
 This README reference does not claim that planned integrations are implemented.
+
+
+## Public Spider Web — Complete Repository Snapshot
+
+Browse the [ClientFlow Spider Web Connection Catalog](docs/SPIDER-WEB-CONNECTION-CATALOG.md) for the public repository snapshot, six operational hubs, verified navigation links, and the explicit status of website inventory. The [canonical public graph in TheRules](https://github.com/TRTT-VOYAGE/TheRules/blob/main/registry/public-spider-web-graph.json) remains authoritative. Repository listing does not imply a live website, technical dependency, or production integration.
